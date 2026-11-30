@@ -119,7 +119,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
   <button class="btn grande acento" id="otra" type="button">Jugar otra vez</button>
 </section>
 
-<script src="../comun/lib/peerjs.min.js"></script>
+<script src="../comun/lib/paho-mqtt.min.js"></script>
 <script src="../comun/util.js"></script>
 <script src="../comun/conexion.js"></script>
 <script>
@@ -140,7 +140,7 @@ function red(txt) { var r = D.$('#red'); r.textContent = txt || ''; r.classList.
 
 var nombreInput = D.$('#nombre');
 try { nombreInput.value = localStorage.getItem('dsrd_nombre') || ''; } catch (e) {}
-if (!/^[A-Z]{4}$/.test(CODIGO)) {
+if (!/^[A-Z]{4}$/.test(CODIGO) || !/^[a-z0-9]{8}$/.test(String(D.param('k', '')))) {
   D.$('#formEntrada').style.display = 'none';
   D.$('#sinSala').style.display = '';
   D.$('#entradaTxt').textContent = 'Este control se abre desde la pantalla del juego.';
