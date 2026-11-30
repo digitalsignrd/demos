@@ -1,0 +1,29 @@
+/* Tablero de la sopa de letras (pantalla y celular) */
+.tablero{position:relative;aspect-ratio:1/1;background:#FBFCF8;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.35);touch-action:none;overflow:hidden}
+.t-capas{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none}
+.t-capas line{stroke-linecap:round;stroke-width:.8}
+.t-capas line.hecha{opacity:.58;animation:marca .45s ease-out}
+.t-capas line.vivo{opacity:.34}
+.t-capas line.vivo.propia{opacity:.5}
+.t-capas line.vivo.mala{stroke:#E5383B!important;opacity:.6}
+.t-letras{position:absolute;inset:3%;display:grid}
+.t-letras span{display:grid;place-items:center;font-weight:800;color:#18211E;font-size:var(--fs,20px);line-height:1;user-select:none;-webkit-user-select:none}
+.t-letras span.on{color:#0B0F10}
+@keyframes marca{from{opacity:0;stroke-width:1.3}to{opacity:.58;stroke-width:.8}}
+
+/* Lista de palabras */
+.palabras{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.palabras li{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 14px;font-weight:800;letter-spacing:.06em;line-height:1.1}
+.palabras li em{font-style:normal;font-size:.55em;font-weight:700;letter-spacing:.08em;opacity:0;height:0}
+.palabras li.hecha{background:var(--c);border-color:var(--c);color:#0B0F10}
+.palabras li.hecha span{text-decoration:line-through;text-decoration-thickness:.12em}
+.palabras li.hecha em{opacity:.85;height:auto;margin-top:2px}
+
+/* Jugadores */
+.jugadores{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pj{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:2px solid var(--c);border-radius:999px;padding:8px 16px 8px 10px;font-weight:700}
+.pj i{width:18px;height:18px;border-radius:50%;background:var(--c);flex:none}
+.pj b{font-weight:900;margin-left:4px}
+.pj.off{opacity:.4}
+.pj.arrastra{box-shadow:0 0 0 4px var(--c);animation:latido .8s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.05)}}

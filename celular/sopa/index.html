@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0F10">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%2385BB66%22/%3E%3C/svg%3E">
+<title>Sopa de letras en vivo · Digital Sign RD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css">
+<link rel="stylesheet" href="sopa.css">
+<style>
+:root{--marca:#85BB66}
+body{background:radial-gradient(120% 80% at 50% 0%,#14201B 0%,#0B0F10 60%)}
+.sopa{position:fixed;inset:0;display:grid;gap:2.2vmin;padding:3.2vmin;
+  grid-template-columns:1fr auto;grid-template-rows:auto auto auto auto 1fr;
+  grid-template-areas:"cab reloj" "tab tab" "pal pal" "mar mar" "une une"}
+.cab{grid-area:cab;align-self:center}
+.cab .k{font-size:1.8vmin}
+.cab h1{margin:.6vmin 0 0;font-size:5.4vmin;line-height:1;font-weight:900;font-style:italic;text-transform:uppercase}
+.reloj{grid-area:reloj;align-self:center;font-size:8vmin;font-weight:900;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.07);border-radius:2vmin;padding:.6vmin 2.6vmin;line-height:1.1}
+.reloj.alerta{color:#FF6B6B;animation:latido 1s ease-in-out infinite}
+#tablero{grid-area:tab;justify-self:center;width:min(94vw,58vh)}
+.palabras{grid-area:pal;align-self:start}
+.palabras li{font-size:3vmin}
+.marcador{grid-area:mar;align-self:start;justify-content:center}
+.marcador .pj{font-size:2.6vmin}
+.unete{grid-area:une;align-self:end;justify-self:center;display:flex;align-items:center;gap:2vmin;font-size:2.6vmin;font-weight:700;color:#C9D1CC;text-align:left;white-space:nowrap}
+.unete .qr{width:17vmin;padding:1vmin;border-radius:1.6vmin}
+.unete b{font-size:3vmin;letter-spacing:.18em;color:#fff}
+@media (orientation:landscape){
+  .sopa{grid-template-columns:auto 1fr auto;grid-template-rows:auto auto 1fr auto;
+    grid-template-areas:"tab cab reloj" "tab pal pal" "tab mar mar" "tab une une";column-gap:4vmin}
+  #tablero{width:min(92vh,58vw);align-self:center}
+  .palabras{justify-content:flex-start}
+  .marcador{justify-content:flex-start}
+  .unete{justify-self:start;align-self:end}
+}
+
+.capa{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;padding:5vmin;background:rgba(7,10,11,.9)}
+.lob{display:flex;flex-direction:column;align-items:center;gap:3vmin;max-width:1100px}
+.lob h1{margin:0;font-size:11vmin;line-height:.9;font-weight:900;font-style:italic;text-transform:uppercase;text-shadow:0 .7vmin 0 var(--marca)}
+.lob p{margin:0;font-size:3.4vmin;color:#DDE5E0;font-weight:600;line-height:1.35;max-width:84vmin}
+.lob .qr{width:38vmin;box-shadow:0 0 0 1vmin var(--marca),0 3vmin 6vmin rgba(0,0,0,.5)}
+.lob .codigo{font-size:3vmin}
+.lob .jugadores .pj{font-size:3vmin}
+.lob .hint{font-size:2.8vmin;color:#FFE066;font-weight:700}
+.lob .vacio{font-size:2.6vmin;color:#8A958E}
+@media (orientation:landscape){.lob{flex-direction:row;gap:6vmin;text-align:left}.lob .col{display:flex;flex-direction:column;gap:2.6vmin;align-items:flex-start}.lob .jugadores{justify-content:flex-start}}
+@media (orientation:portrait){.lob .col{display:flex;flex-direction:column;gap:2.6vmin;align-items:center}}
+
+.fin h2{margin:0;font-size:9vmin;font-weight:900;font-style:italic;text-transform:uppercase;line-height:1}
+.fin .sub{font-size:3vmin;color:#C9D1CC;margin:1vmin 0 3vmin}
+.podio{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.4vmin;min-width:60vmin}
+.podio li{display:flex;align-items:center;gap:2vmin;background:rgba(255,255,255,.07);border-left:1.4vmin solid var(--c);border-radius:1.6vmin;padding:1.6vmin 2.6vmin;font-size:3.4vmin;font-weight:800}
+.podio li span{flex:1;text-align:left}
+.podio li small{font-size:2.2vmin;color:#9AA59E;font-weight:600}
+.podio li:first-child{font-size:4.6vmin;background:rgba(255,224,102,.12)}
+.fin .nota{margin-top:3vmin;font-size:2.4vmin;color:#9AA59E}
+
+#cuenta{position:fixed;inset:0;display:grid;place-items:center;z-index:12;pointer-events:none;background:rgba(7,10,11,.55)}
+#cuenta b{font-size:32vmin;font-weight:900;font-style:italic;text-shadow:0 1.2vmin 0 var(--marca)}
+#cuenta b.pop{animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+#toast{position:fixed;left:50%;top:3vmin;transform:translateX(-50%) translateY(-200%);z-index:15;background:var(--c,#fff);color:#0B0F10;font-weight:900;font-size:3.6vmin;padding:1.6vmin 3.6vmin;border-radius:99px;transition:transform .35s cubic-bezier(.2,1.4,.4,1);white-space:nowrap;box-shadow:0 2vmin 5vmin rgba(0,0,0,.45)}
+#toast.on{transform:translateX(-50%) translateY(0)}
+#pc{position:fixed;right:12px;bottom:10px;z-index:40;font:inherit;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9AA59E;background:rgba(0,0,0,.35);border:1px solid #2A322F;border-radius:999px;padding:8px 14px}
+</style>
+</head>
+<body>
+<main class="sopa" id="juego">
+  <header class="cab"><div class="k"><b>Digital Sign RD</b> · En vivo</div><h1 id="titulo">Sopa de letras</h1></header>
+  <div class="reloj" id="reloj">3:00</div>
+  <div id="tablero"></div>
+  <ul class="palabras" id="palabras"></ul>
+  <div class="jugadores marcador" id="marcador"></div>
+  <div class="unete"><div class="qr" id="qrMini"></div><span>¿Quieres jugar?<br>Escanea · <b id="codigoMini">····</b></span></div>
+</main>
+
+<section id="lobby" class="capa">
+  <div class="lob">
+    <div class="col">
+      <div class="k"><b>Digital Sign RD</b> · <span id="lblTema">Sopa de letras</span></div>
+      <h1>Sopa de letras<br>en vivo</h1>
+      <p>Juega desde tu celular. Cada palabra que encuentres se marca aquí, al instante, con tu color.</p>
+      <div class="jugadores" id="lobbyJug"></div>
+      <div class="hint" id="lobbyHint">Escanea el código para entrar</div>
+    </div>
+    <div class="col">
+      <div class="qr" id="qr"></div>
+      <div class="codigo">Código <b id="codigo">····</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="fin" class="capa fin oculto">
+  <div>
+    <div class="k"><b>¡Se acabó!</b></div>
+    <h2 id="finTit">¡Ganó …!</h2>
+    <div class="sub" id="finSub"></div>
+    <ol class="podio" id="podio"></ol>
+    <div class="nota" id="finNota">Nueva ronda en un momento…</div>
+  </div>
+</section>
+
+<div id="cuenta" class="oculto"><b id="cuentaN">3</b></div>
+<div id="toast"></div>
+<div class="estado-red" id="estadoRed"><i></i><span>Conectando…</span></div>
+<button id="pc" type="button">Pantalla completa</button>
+
+<script src="../comun/lib/peerjs.min.js"></script>
+<script src="../comun/lib/qrcode.js"></script>
+<script src="../comun/util.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="tablero.js"></script>
+<script>
+(function () {
+'use strict';
+var D = DSRD;
+
+/* ---------- Configuración por URL ----------
+   ?palabras=MARCA,PREMIO,…   ?tema=Nombre del evento   ?tiempo=180   ?dificil=1 (también al revés) */
+var TEMA = String(D.param('tema', 'Sopa de letras')).slice(0, 40);
+var PALABRAS = String(D.param('palabras', 'PANTALLA,CELULAR,PREMIO,MARCA,JUEGO,TOTEM,EVENTO,GANAR')).split(',')
+  .map(D.normalizarPalabra).filter(function (p) { return p.length >= 3 && p.length <= 14; }).slice(0, 14);
+if (PALABRAS.length < 3) PALABRAS = ['PANTALLA', 'CELULAR', 'PREMIO', 'MARCA', 'JUEGO', 'TOTEM', 'EVENTO', 'GANAR'];
+var TIEMPO = Math.round(D.num('tiempo', 180, 30, 900));
+var DIRS = [[0, 1], [1, 0], [1, 1], [-1, 1]];
+if (D.param('dificil', '') === '1') DIRS = DIRS.concat([[0, -1], [-1, 0], [-1, -1], [1, -1]]);
+var largo = Math.max.apply(null, PALABRAS.map(function (p) { return p.length; }));
+var letrasTot = PALABRAS.reduce(function (s, p) { return s + p.length; }, 0);
+var N = Math.round(D.num('tam', Math.max(10, largo + 2, Math.ceil(Math.sqrt(letrasTot * 2.3))), 8, 16));
+var COLORES = ['#FF4D6D', '#3A86FF', '#FFB703', '#2EC4B6', '#B388FF', '#FB8500', '#8AC926', '#F15BB5'];
+D.$('#titulo').textContent = TEMA;
+D.$('#lblTema').textContent = TEMA;
+
+/* ---------- Generar la sopa ---------- */
+var RELLENO = 'AAAAAAAAAEEEEEEEEEOOOOOOOSSSSSRRRRRNNNNNIIIIIDDDDLLLLCCCTTTUUUMMPPBBGVYQHFZJ';
+function azar(n) { return Math.floor(Math.random() * n); }
+function generar() {
+  var orden = PALABRAS.slice().sort(function (a, b) { return b.length - a.length; });
+  for (var intento = 0; intento < 400; intento++) {
+    var g = [], pos = [], ok = true, f, c;
+    for (f = 0; f < N; f++) { g.push([]); for (c = 0; c < N; c++) g[f].push(''); }
+    for (var k = 0; k < orden.length && ok; k++) {
+      var p = orden[k], puesto = false;
+      for (var t = 0; t < 400 && !puesto; t++) {
+        var d = DIRS[azar(DIRS.length)], f0 = azar(N), c0 = azar(N), f1 = f0 + d[0] * (p.length - 1), c1 = c0 + d[1] * (p.length - 1);
+        if (f1 < 0 || f1 >= N || c1 < 0 || c1 >= N) continue;
+        var cabe = true;
+        for (var i = 0; i < p.length; i++) { var ch = g[f0 + d[0] * i][c0 + d[1] * i]; if (ch && ch !== p[i]) { cabe = false; break; } }
+        if (!cabe) continue;
+        for (i = 0; i < p.length; i++) g[f0 + d[0] * i][c0 + d[1] * i] = p[i];
+        pos.push({ p: p, a: [f0, c0, f1, c1], por: null, t: 0 });
+        puesto = true;
+      }
+      if (!puesto) ok = false;
+    }
+    if (!ok) continue;
+    for (f = 0; f < N; f++) for (c = 0; c < N; c++) if (!g[f][c]) g[f][c] = RELLENO[azar(RELLENO.length)];
+    pos.sort(function (a, b) { return PALABRAS.indexOf(a.p) - PALABRAS.indexOf(b.p); });
+    return { grid: g, pos: pos };
+  }
+  throw new Error('No caben las palabras: usa ?tam= más grande');
+}
+
+/* ---------- Estado ---------- */
+var tablero = D.Tablero(D.$('#tablero'), N);
+var fase = 'lobby', ronda = null, tCuenta = 0, tFin = 0, tFinal = 0;
+var pj = {}, vivos = {}, siguienteColor = 0;
+
+function ajustarLetra() {
+  var w = D.$('#tablero').clientWidth;
+  D.$('#tablero').style.setProperty('--fs', Math.round(w * 0.94 / N * 0.6) + 'px');
+}
+window.addEventListener('resize', ajustarLetra);
+
+function nuevaRonda() {
+  ronda = generar();
+  tablero.limpiar();
+  tablero.letras(ronda.grid);
+  vivos = {};
+  Object.keys(pj).forEach(function (id) { pj[id].puntos = 0; pj[id].pal = []; pj[id].ult = 0; });
+  pintarPalabras();
+  pintarJugadores();
+  D.$('#reloj').textContent = reloj(TIEMPO * 1000);
+  D.$('#reloj').classList.remove('alerta');
+  ajustarLetra();
+}
+function reloj(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function pintarPalabras() {
+  D.$('#palabras').innerHTML = ronda.pos.map(function (x) {
+    var q = x.por && pj[x.por];
+    return '<li class="' + (q ? 'hecha' : '') + '" style="' + (q ? '--c:' + q.color : '') + '"><span>' + x.p + '</span><em>' + (q ? D.esc(q.nombre) : '·') + '</em></li>';
+  }).join('');
+}
+function listaJug() {
+  return Object.keys(pj).map(function (id) { return pj[id]; })
+    .sort(function (a, b) { return b.puntos - a.puntos || (a.ult || 9e15) - (b.ult || 9e15) || a.orden - b.orden; });
+}
+function pillas(lista) {
+  return lista.map(function (q) {
+    return '<div class="pj' + (q.conectado ? '' : ' off') + (vivos[q.id] ? ' arrastra' : '') + '" style="--c:' + q.color + '"><i></i><span>' + D.esc(q.nombre) + '</span>' + (fase === 'lobby' ? '' : '<b>' + q.puntos + '</b>') + '</div>';
+  }).join('');
+}
+function pintarJugadores() {
+  var lista = listaJug();
+  D.$('#marcador').innerHTML = pillas(lista);
+  var enLobby = lista.filter(function (q) { return q.conectado; });
+  D.$('#lobbyJug').innerHTML = enLobby.length ? pillas(enLobby) : '<div class="vacio">Aún no hay jugadores</div>';
+  D.$('#lobbyHint').textContent = enLobby.length ? '¿Están todos? Toquen EMPEZAR en cualquier celular' : 'Escanea el código para entrar';
+}
+function resumenJug() {
+  return listaJug().map(function (q) { return { id: q.id, n: q.nombre, c: q.color, p: q.puntos, w: q.pal.length, on: q.conectado }; });
+}
+function estadoPara(id) {
+  var q = pj[id];
+  return {
+    t: 'estado', fase: fase, tema: TEMA, n: N,
+    grid: ronda.grid.map(function (f) { return f.join(''); }),
+    palabras: ronda.pos.map(function (x) { return x.p; }),
+    hechas: ronda.pos.filter(function (x) { return x.por; }).map(function (x) { return { p: x.p, a: x.aj || x.a, c: pj[x.por].color, n: pj[x.por].nombre }; }),
+    yo: q ? { c: q.color, n: q.nombre, p: q.puntos } : null,
+    jug: resumenJug(),
+    ms: fase === 'cuenta' ? tCuenta - Date.now() : fase === 'juego' ? tFin - Date.now() : 0,
+    ranking: fase === 'fin' ? resumenJug() : null
+  };
+}
+function difundirEstado() { Object.keys(pj).forEach(function (id) { if (pj[id].conectado) sala.enviar(id, estadoPara(id)); }); }
+function mostrarCapa(id) {
+  D.$('#pc').classList.toggle('oculto', id !== 'lobby' || D.param('kiosk', '') !== '');
+  D.$('#lobby').classList.toggle('oculto', id !== 'lobby');
+  D.$('#fin').classList.toggle('oculto', id !== 'fin');
+}
+var toastT = null;
+function toast(txt, color) {
+  var t = D.$('#toast');
+  t.textContent = txt; t.style.setProperty('--c', color || '#fff'); t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2200);
+}
+
+function empezar() {
+  if (fase === 'fin') nuevaRonda();
+  if (fase !== 'lobby' && fase !== 'fin') return;
+  fase = 'cuenta'; tCuenta = Date.now() + 3000;
+  mostrarCapa(null);
+  D.$('#cuenta').classList.remove('oculto');
+  pintarJugadores();
+  difundirEstado();
+}
+function terminar(todas) {
+  fase = 'fin'; tFinal = Date.now();
+  Object.keys(vivos).forEach(function (id) { tablero.vivo(id, null); });
+  vivos = {};
+  var lista = listaJug().filter(function (q) { return q.puntos > 0 || q.conectado; });
+  var top = lista[0];
+  D.$('#finTit').textContent = top && top.puntos > 0 ? '¡Ganó ' + top.nombre + '!' : '¡Se acabó el tiempo!';
+  var hechas = ronda.pos.filter(function (x) { return x.por; }).length;
+  D.$('#finSub').textContent = todas ? '¡Encontraron las ' + ronda.pos.length + ' palabras!' : hechas + ' de ' + ronda.pos.length + ' palabras encontradas';
+  D.$('#podio').innerHTML = lista.slice(0, 6).map(function (q) {
+    return '<li style="--c:' + q.color + '"><span>' + D.esc(q.nombre) + '</span><small>' + q.pal.length + ' palabra' + (q.pal.length === 1 ? '' : 's') + '</small><b>' + q.puntos + '</b></li>';
+  }).join('');
+  mostrarCapa('fin');
+  pintarJugadores();
+  difundirEstado();
+}
+function irALobby() {
+  nuevaRonda();
+  fase = 'lobby';
+  mostrarCapa('lobby');
+  pintarJugadores();
+  difundirEstado();
+}
+function marcar(id, a) {
+  var q = pj[id];
+  if (!q || fase !== 'juego' || !D.lineaValida(a, N)) { sala.enviar(id, { t: 'no', a: a }); return; }
+  var s = D.celdasDe(a).map(function (c) { return ronda.grid[c[0]][c[1]]; }).join('');
+  var r = s.split('').reverse().join('');
+  var x = null;
+  for (var i = 0; i < ronda.pos.length; i++) if (ronda.pos[i].p === s || ronda.pos[i].p === r) { x = ronda.pos[i]; break; }
+  if (!x) { sala.enviar(id, { t: 'no', a: a }); return; }
+  if (x.por) { sala.enviar(id, { t: 'no', a: a, ya: pj[x.por] ? pj[x.por].nombre : 'otro jugador' }); return; }
+  x.por = id; x.t = Date.now(); x.aj = a;
+  q.puntos += x.p.length * 10; q.pal.push(x.p); q.ult = x.t;
+  tablero.marcar(a, q.color);
+  pintarPalabras();
+  toast('¡' + q.nombre + ' encontró ' + x.p + '!', q.color);
+  sala.difundir({ t: 'encontrada', p: x.p, a: a, c: q.color, n: q.nombre, id: id, jug: resumenJug() });
+  pintarJugadores();
+  if (ronda.pos.every(function (y) { return y.por; })) setTimeout(function () { if (fase === 'juego') terminar(true); }, 900);
+}
+
+/* ---------- Conexión ---------- */
+var sala = D.crearSala({
+  juego: 'sopa',
+  alListo: function (codigo) {
+    var url = sala.urlControl('control.html');
+    D.$('#codigo').textContent = codigo; D.$('#codigoMini').textContent = codigo;
+    D.$('#qr').innerHTML = D.qrSVG(url); D.$('#qrMini').innerHTML = D.qrSVG(url);
+  },
+  alEstado: function (e, det) {
+    var el = D.$('#estadoRed');
+    el.className = 'estado-red ' + (e === 'ok' ? 'ok' : 'mal');
+    el.querySelector('span').textContent = e === 'ok' ? (D.modoLocal ? 'Modo prueba local' : 'En línea') : e === 'error' ? (det || 'Error de conexión') : 'Reconectando…';
+  },
+  alEntrar: function (j) {
+    var q = pj[j.id];
+    if (!q) q = pj[j.id] = { id: j.id, orden: j.orden, color: COLORES[siguienteColor++ % COLORES.length], puntos: 0, pal: [], ult: 0 };
+    q.nombre = j.nombre; q.conectado = true;
+    sala.enviar(j.id, estadoPara(j.id));
+    pintarJugadores();
+    sala.difundir({ t: 'jugadores', jug: resumenJug() });
+  },
+  alSalir: function (j) {
+    if (pj[j.id]) pj[j.id].conectado = false;
+    if (vivos[j.id]) { tablero.vivo(j.id, null); delete vivos[j.id]; }
+    pintarJugadores();
+    sala.difundir({ t: 'jugadores', jug: resumenJug() });
+  },
+  alMensaje: function (j, m) {
+    var q = pj[j.id];
+    if (!q) return;
+    if (m.t === 'empezar') empezar();
+    else if (m.t === 'otra') { if (fase === 'fin') irALobby(); }
+    else if (m.t === 'arrastre') {
+      if (fase !== 'juego' || !Array.isArray(m.a) || m.a.length !== 4) return;
+      var a = m.a.map(function (v) { return Math.max(0, Math.min(N - 1, v | 0)); });
+      var nuevo = !vivos[j.id];
+      vivos[j.id] = { a: a, t: Date.now() };
+      tablero.vivo(j.id, a, q.color);
+      if (nuevo) pintarJugadores();
+    } else if (m.t === 'suelta') {
+      if (vivos[j.id]) { delete vivos[j.id]; tablero.vivo(j.id, null); pintarJugadores(); }
+    } else if (m.t === 'marca') {
+      if (vivos[j.id]) { delete vivos[j.id]; tablero.vivo(j.id, null); pintarJugadores(); }
+      marcar(j.id, m.a);
+    }
+  }
+});
+
+/* ---------- Reloj del juego ---------- */
+var ultimoN = -1;
+setInterval(function () {
+  var ahora = Date.now();
+  if (fase === 'cuenta') {
+    var n = Math.ceil((tCuenta - ahora) / 1000);
+    if (n !== ultimoN) {
+      ultimoN = n;
+      var b = D.$('#cuentaN');
+      b.textContent = n > 0 ? n : '¡YA!';
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    }
+    if (ahora >= tCuenta) {
+      fase = 'juego'; tFin = ahora + TIEMPO * 1000; ultimoN = -1;
+      setTimeout(function () { D.$('#cuenta').classList.add('oculto'); }, 600);
+      pintarJugadores();
+      difundirEstado();
+    }
+  } else if (fase === 'juego') {
+    var resta = tFin - ahora;
+    D.$('#reloj').textContent = reloj(resta);
+    D.$('#reloj').classList.toggle('alerta', resta <= 15000);
+    var cambio = false;
+    Object.keys(vivos).forEach(function (id) {
+      if (ahora - vivos[id].t > 2500) { tablero.vivo(id, null); delete vivos[id]; cambio = true; }
+    });
+    if (cambio) pintarJugadores();
+    if (resta <= 0) terminar(false);
+  } else if (fase === 'fin') {
+    var queda = 20000 - (ahora - tFinal);
+    D.$('#finNota').textContent = 'Nueva ronda en ' + Math.max(0, Math.ceil(queda / 1000)) + ' s · o toquen «Otra ronda» en el celular';
+    if (queda <= 0) irALobby();
+  }
+}, 200);
+
+nuevaRonda();
+mostrarCapa('lobby');
+pintarJugadores();
+setTimeout(ajustarLetra, 300);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarLetra);
+
+var pc = D.$('#pc');
+pc.addEventListener('click', function () {
+  var el = document.documentElement;
+  if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(function () {});
+  else if (document.exitFullscreen) document.exitFullscreen();
+});
+document.addEventListener('fullscreenchange', function () { pc.classList.toggle('oculto', !!document.fullscreenElement); });
+if (D.param('kiosk', '') !== '') pc.classList.add('oculto');
+})();
+</script>
+</body>
+</html>

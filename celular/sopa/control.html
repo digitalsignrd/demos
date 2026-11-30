@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0B0F10">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%2385BB66%22/%3E%3C/svg%3E">
+<title>Sopa de letras · Digital Sign RD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css">
+<link rel="stylesheet" href="sopa.css">
+<style>
+:root{--acento:#85BB66;--yo:#85BB66}
+html,body{touch-action:manipulation;overscroll-behavior:none}
+.titulo{font-style:italic;text-transform:uppercase}
+.titulo span{color:var(--acento)}
+.marca{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#8A958E}
+.marca b{color:#E8ECEA}
+form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.chip{display:inline-block;background:#16201C;border:1px solid #26302C;border-radius:999px;padding:8px 14px;font-size:14px;color:#C9D1CC}
+.yo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:20px;background:#121A17;border:2px solid var(--yo);border-radius:999px;padding:8px 18px 8px 10px}
+.yo i{width:22px;height:22px;border-radius:50%;background:var(--yo)}
+.grande-n{font-size:clamp(72px,24vmin,140px);font-weight:900;line-height:.9;font-style:italic}
+.jugadores .pj{font-size:15px}
+
+/* Juego */
+#juego{justify-content:flex-start;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.barra-sup{order:-1;width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.barra-sup .yo{font-size:15px;padding:6px 14px 6px 8px}
+.barra-sup .yo i{width:16px;height:16px}
+.reloj{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;background:#121A17;border-radius:12px;padding:4px 12px}
+.reloj.alerta{color:#FF6B6B}
+#tablero{width:min(100%,560px,62vh)}
+#tablero .t-letras span{font-weight:800}
+.palabras{max-width:560px;gap:6px}
+.palabras li{font-size:14px;padding:5px 10px;border-radius:10px}
+#msg{min-height:22px;font-size:15px;font-weight:700;color:#FFD29A}
+.lado{display:contents}
+@media (orientation:landscape){
+  #juego{flex-direction:row;justify-content:center;align-items:center;gap:18px}
+  #tablero{width:min(92vh,56vw);flex:none}
+  .lado{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:40vw}
+  .barra-sup{order:0}
+}
+.podio{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;width:100%;max-width:380px}
+.podio li{display:flex;align-items:center;gap:10px;background:#121A17;border-left:8px solid var(--c);border-radius:12px;padding:10px 14px;font-weight:800;font-size:17px}
+.podio li span{flex:1;text-align:left}
+.podio li.mio{outline:2px solid #FFE066}
+</style>
+</head>
+<body>
+<div id="red" class="oculto"></div>
+
+<section id="entrada" class="movil">
+  <div class="marca"><b>Digital Sign RD</b> · En vivo</div>
+  <h1 class="titulo">Sopa de letras<br><span>en vivo</span></h1>
+  <p id="entradaTxt">Busca las palabras aquí y mira cómo se marcan en la pantalla grande.</p>
+  <form id="formEntrada" autocomplete="off">
+    <input id="nombre" class="campo" maxlength="14" placeholder="Tu nombre" enterkeyhint="go" required>
+    <button class="btn grande acento" type="submit">¡Entrar!</button>
+  </form>
+  <p class="chip" id="sinSala" style="display:none">Escanea el código QR de la pantalla para entrar.</p>
+</section>
+
+<section id="sala" class="movil oculto">
+  <div class="marca" id="salaTema">Sopa de letras</div>
+  <h1>¡Ya estás dentro!</h1>
+  <div class="yo"><i></i><span class="miNombre">Tú</span></div>
+  <p>Este es tu color. Tus palabras se marcan así en la pantalla.</p>
+  <div class="jugadores" id="salaJug"></div>
+  <button class="btn grande acento" id="empezar" type="button">EMPEZAR</button>
+  <p class="chip">Cualquiera puede empezar cuando estén todos.</p>
+</section>
+
+<section id="cuenta" class="movil oculto">
+  <p>¡Prepárate!</p>
+  <div class="grande-n" id="cuentaN">3</div>
+  <div class="yo"><i></i><span class="miNombre">Tú</span></div>
+</section>
+
+<section id="juego" class="movil oculto">
+  <div id="tablero"></div>
+  <div class="lado">
+    <div class="barra-sup">
+      <div class="yo"><i></i><span class="miNombre">Tú</span> · <b id="misPuntos">0</b></div>
+      <div class="reloj" id="reloj">3:00</div>
+    </div>
+    <div id="msg"></div>
+    <ul class="palabras" id="palabras"></ul>
+  </div>
+</section>
+
+<section id="fin" class="movil oculto">
+  <div class="marca">¡Se acabó!</div>
+  <h1 id="finTit">¡Buen juego!</h1>
+  <ol class="podio" id="podio"></ol>
+  <button class="btn grande acento" id="otra" type="button">Otra ronda</button>
+</section>
+
+<script src="../comun/lib/peerjs.min.js"></script>
+<script src="../comun/util.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="tablero.js"></script>
+<script>
+(function () {
+'use strict';
+var D = DSRD;
+var CODIGO = String(D.param('s', '')).toUpperCase();
+var pantallas = ['entrada', 'sala', 'cuenta', 'juego', 'fin'];
+var actual = 'entrada';
+function ver(id) { actual = id; pantallas.forEach(function (p) { D.$('#' + p).classList.toggle('oculto', p !== id); }); if (id === 'juego') ajustarLetra(); }
+function red(txt) { var r = D.$('#red'); r.textContent = txt || ''; r.classList.toggle('oculto', !txt); }
+var nombreInput = D.$('#nombre');
+try { nombreInput.value = localStorage.getItem('dsrd_nombre') || ''; } catch (e) {}
+if (!/^[A-Z]{4}$/.test(CODIGO)) {
+  D.$('#formEntrada').style.display = 'none';
+  D.$('#sinSala').style.display = '';
+  D.$('#entradaTxt').textContent = 'Este control se abre desde la pantalla del juego.';
+}
+
+var con = null, tablero = null, n = 0, grid = [], palabras = [], hechas = {}, yo = null, gridClave = '';
+var finJuego = 0, finCuenta = 0, ultN = -1;
+
+function ajustarLetra() {
+  if (!tablero) return;
+  var w = D.$('#tablero').clientWidth;
+  D.$('#tablero').style.setProperty('--fs', Math.round(w * 0.94 / n * 0.58) + 'px');
+}
+window.addEventListener('resize', ajustarLetra);
+
+function ponerColor(c, nombre) {
+  document.documentElement.style.setProperty('--yo', c);
+  document.querySelectorAll('.miNombre').forEach(function (el) { el.textContent = nombre; });
+}
+function pintarPalabras() {
+  D.$('#palabras').innerHTML = palabras.map(function (p) {
+    var h = hechas[p];
+    return '<li class="' + (h ? 'hecha' : '') + '" style="' + (h ? '--c:' + h.c : '') + '"><span>' + p + '</span><em>' + (h ? D.esc(h.n) : '·') + '</em></li>';
+  }).join('');
+}
+function pintarJugadores(jug) {
+  if (!jug) return;
+  D.$('#salaJug').innerHTML = jug.filter(function (q) { return q.on; }).map(function (q) {
+    return '<div class="pj" style="--c:' + q.c + '"><i></i><span>' + D.esc(q.n) + '</span></div>';
+  }).join('');
+  var mio = jug.filter(function (q) { return q.id === con.id; })[0];
+  if (mio) D.$('#misPuntos').textContent = mio.p;
+}
+function pintarPodio(jug) {
+  var top = (jug || []).filter(function (q) { return q.p > 0 || q.on; });
+  D.$('#podio').innerHTML = top.slice(0, 6).map(function (q, i) {
+    return '<li class="' + (q.id === con.id ? 'mio' : '') + '" style="--c:' + q.c + '"><b>' + (i + 1) + '.</b><span>' + D.esc(q.n) + '</span><b>' + q.p + '</b></li>';
+  }).join('');
+  var pos = top.findIndex(function (q) { return q.id === con.id; });
+  D.$('#finTit').textContent = pos === 0 && top[0].p > 0 ? '¡Ganaste!' : pos > 0 ? 'Quedaste #' + (pos + 1) : '¡Buen juego!';
+}
+function reloj(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+function aplicarEstado(m) {
+  yo = m.yo;
+  if (yo) ponerColor(yo.c, yo.n);
+  D.$('#salaTema').textContent = m.tema || 'Sopa de letras';
+  var clave = m.grid.join('');
+  if (!tablero || n !== m.n || clave !== gridClave) {
+    n = m.n; grid = m.grid; gridClave = clave;
+    tablero = D.Tablero(D.$('#tablero'), n);
+    tablero.letras(grid);
+    activarToque();
+  }
+  palabras = m.palabras; hechas = {};
+  tablero.limpiar();
+  (m.hechas || []).forEach(function (h) { hechas[h.p] = h; tablero.marcar(h.a, h.c); });
+  pintarPalabras();
+  pintarJugadores(m.jug);
+  if (m.fase === 'lobby') ver('sala');
+  else if (m.fase === 'cuenta') { finCuenta = performance.now() + Math.max(0, m.ms); ultN = -1; ver('cuenta'); }
+  else if (m.fase === 'juego') { finJuego = performance.now() + Math.max(0, m.ms); ver('juego'); }
+  else if (m.fase === 'fin') { pintarPodio(m.ranking); ver('fin'); }
+}
+
+/* ---------- Selección con el dedo ---------- */
+var DIR8 = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
+var ini = null, finSel = null, ultEnvio = 0, enviado = '', pendiente = null, pendienteT = null;
+function dentro(f, c) { return f >= 0 && f < n && c >= 0 && c < n; }
+function extremo(p) {
+  var df = p.f - ini[0], dc = p.c - ini[1];
+  if (Math.hypot(df, dc) < 0.5) return [ini[0], ini[1]];
+  var k = ((Math.round(Math.atan2(df, dc) / (Math.PI / 4)) % 8) + 8) % 8, d = DIR8[k];
+  var pasos = Math.max(0, Math.round((df * d[0] + dc * d[1]) / (d[0] * d[0] + d[1] * d[1])));
+  while (pasos > 0 && !dentro(ini[0] + d[0] * pasos, ini[1] + d[1] * pasos)) pasos--;
+  return [ini[0] + d[0] * pasos, ini[1] + d[1] * pasos];
+}
+function mandarArrastre(forzar) {
+  if (!con || !ini || !finSel) return;
+  var a = [ini[0], ini[1], finSel[0], finSel[1]], k = a.join(','), t = performance.now();
+  if (k === enviado || (!forzar && t - ultEnvio < 70)) return;
+  enviado = k; ultEnvio = t;
+  con.enviar({ t: 'arrastre', a: a });
+}
+function activarToque() {
+  var zona = D.$('#tablero');
+  if (zona._toque) return;
+  zona._toque = true;
+  zona.addEventListener('pointerdown', function (e) {
+    if (actual !== 'juego' || pendiente) return;
+    e.preventDefault();
+    try { zona.setPointerCapture(e.pointerId); } catch (err) {}
+    var p = tablero.punto(e.clientX, e.clientY), f = Math.round(p.f), c = Math.round(p.c);
+    if (!dentro(f, c)) return;
+    ini = [f, c]; finSel = [f, c]; enviado = '';
+    tablero.vivo('yo', [f, c, f, c], yo ? yo.c : '#888', 'propia');
+    mandarArrastre(true);
+  });
+  zona.addEventListener('pointermove', function (e) {
+    if (!ini) return;
+    e.preventDefault();
+    var nuevo = extremo(tablero.punto(e.clientX, e.clientY));
+    if (nuevo[0] !== finSel[0] || nuevo[1] !== finSel[1]) {
+      finSel = nuevo;
+      tablero.vivo('yo', [ini[0], ini[1], finSel[0], finSel[1]], yo ? yo.c : '#888', 'propia');
+    }
+    mandarArrastre(false);
+  });
+  function soltar() {
+    if (!ini) return;
+    var a = [ini[0], ini[1], finSel[0], finSel[1]];
+    ini = null;
+    if (a[0] === a[2] && a[1] === a[3]) { tablero.vivo('yo', null); con.enviar({ t: 'suelta' }); return; }
+    pendiente = a.join(',');
+    con.enviar({ t: 'marca', a: a });
+    clearTimeout(pendienteT);
+    pendienteT = setTimeout(function () { pendiente = null; tablero.vivo('yo', null); }, 2500);
+  }
+  zona.addEventListener('pointerup', soltar);
+  zona.addEventListener('pointercancel', soltar);
+}
+function msg(txt) { var el = D.$('#msg'); el.textContent = txt || ''; clearTimeout(el._t); if (txt) el._t = setTimeout(function () { el.textContent = ''; }, 2200); }
+
+/* ---------- Conexión ---------- */
+function alMensaje(m) {
+  if (m.t === 'estado') aplicarEstado(m);
+  else if (m.t === 'jugadores') pintarJugadores(m.jug);
+  else if (m.t === 'encontrada') {
+    hechas[m.p] = { p: m.p, a: m.a, c: m.c, n: m.n };
+    tablero.marcar(m.a, m.c);
+    pintarPalabras();
+    pintarJugadores(m.jug);
+    if (m.id === con.id) {
+      if (pendiente === m.a.join(',')) { pendiente = null; clearTimeout(pendienteT); tablero.vivo('yo', null); }
+      D.sonido.bien(); D.vibrar(45); msg('¡Bien! ' + m.p);
+    } else msg(m.n + ' encontró ' + m.p);
+  } else if (m.t === 'no') {
+    if (pendiente === (m.a || []).join(',')) {
+      pendiente = null; clearTimeout(pendienteT);
+      var l = tablero.vivo('yo', m.a, '#E5383B', 'mala');
+      setTimeout(function () { if (l) tablero.vivo('yo', null); }, 450);
+    }
+    D.sonido.mal(); D.vibrar([30, 40, 30]);
+    msg(m.ya ? '¡Esa ya la encontró ' + m.ya + '!' : 'Esa no es. ¡Sigue buscando!');
+  }
+}
+D.$('#formEntrada').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var nombre = D.limpiarNombre(nombreInput.value) || 'Jugador';
+  try { localStorage.setItem('dsrd_nombre', nombreInput.value.trim()); } catch (err) {}
+  nombreInput.blur();
+  D.sonido.activar();
+  D.mantenerEncendida();
+  ponerColor('#85BB66', nombre);
+  red('Conectando con la pantalla…');
+  con = D.unirse({
+    juego: 'sopa', codigo: CODIGO, nombre: nombre,
+    alEstado: function (e, det) {
+      if (e === 'conectado') red('');
+      else if (e === 'conectando') red('Conectando con la pantalla…');
+      else if (e === 'reconectando') red('Reconectando…');
+      else if (e === 'sin-sala') red('No encuentro la pantalla. Vuelve a escanear el código.');
+      else if (e === 'error') red(det || 'Error de conexión');
+    },
+    alMensaje: alMensaje
+  });
+});
+D.$('#empezar').addEventListener('click', function () { D.sonido.activar(); if (con) con.enviar({ t: 'empezar' }); });
+D.$('#otra').addEventListener('click', function () { if (con) con.enviar({ t: 'otra' }); });
+
+setInterval(function () {
+  if (actual === 'juego') {
+    var resta = finJuego - performance.now();
+    D.$('#reloj').textContent = reloj(resta);
+    D.$('#reloj').classList.toggle('alerta', resta <= 15000);
+  } else if (actual === 'cuenta') {
+    var k = Math.ceil((finCuenta - performance.now()) / 1000);
+    if (k !== ultN && k >= 0) { ultN = k; D.$('#cuentaN').textContent = k > 0 ? k : '¡YA!'; D.sonido.pitido(k === 0); D.vibrar(k === 0 ? 100 : 30); }
+  }
+}, 200);
+})();
+</script>
+</body>
+</html>

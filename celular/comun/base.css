@@ -1,0 +1,38 @@
+/* Digital Sign RD · estilos base de los juegos con celular */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0B0F10;color:#F2F5F3;font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.oculto{display:none!important}
+.k{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#8A958E}
+.k b{color:#E8ECEA;font-weight:700}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:18px;padding:18px 26px;font-weight:800;font-size:20px;letter-spacing:.02em;color:#0B0F10;background:#F2F5F3;box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btn.grande{font-size:26px;padding:22px 34px;border-radius:22px;width:100%}
+.btn.acento{background:var(--acento,#85BB66);color:var(--acento-txt,#0B0F10)}
+.btn.fantasma{background:transparent;color:#C9D1CC;box-shadow:inset 0 0 0 2px #2A322F}
+.btn:disabled{opacity:.45}
+
+/* Campos */
+.campo{width:100%;padding:18px 18px;border-radius:16px;border:2px solid #26302C;background:#111816;color:#F2F5F3;font:inherit;font-size:22px;font-weight:600;text-align:center;outline:none}
+.campo:focus{border-color:var(--acento,#85BB66)}
+
+/* Celular: pantallas a todo el alto */
+.movil{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));text-align:center;gap:16px}
+.movil h1{margin:0;font-size:clamp(30px,9vw,44px);line-height:1.02;font-weight:900;letter-spacing:-.02em}
+.movil p{margin:0;color:#A9B3AD;font-size:17px;line-height:1.45}
+
+/* Aviso de conexión en el celular */
+#red{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:#2B1D10;color:#FFD29A;border:1px solid #5a3b18;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;white-space:nowrap}
+
+/* Pantalla: QR */
+.qr{background:#fff;border-radius:22px;padding:14px;line-height:0}
+.qr svg{width:100%;height:auto;display:block}
+.codigo{font-weight:700;letter-spacing:.06em;color:#C9D1CC}
+.codigo b{font-weight:900;letter-spacing:.2em;color:#fff}
+.estado-red{position:fixed;left:14px;bottom:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B766F;z-index:40}
+.estado-red i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6B766F;margin-right:6px;vertical-align:1px}
+.estado-red.ok i{background:#5BD66B}
+.estado-red.ok span{display:none}
+.estado-red.mal i{background:#F2A43A}
