@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0B0F10">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%2385BB66%22/%3E%3C/svg%3E">
+<title>Maneja la Grand Avenue · JMC · Digital Sign RD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../celular/comun/base.css?v=2">
+<style>
+:root{--acento:#E63946}
+html,body{background:#0B0F10;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+.titulo{font-style:italic;text-transform:uppercase}
+.titulo span{color:var(--acento)}
+.marca{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#8A958E}
+.marca b{color:#E8ECEA}
+form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.grande-n{font-size:clamp(72px,24vmin,140px);font-weight:900;line-height:.9;font-style:italic}
+.chip{display:inline-block;background:#16201C;border:1px solid #26302C;border-radius:999px;padding:8px 14px;font-size:14px;color:#C9D1CC}
+.cel-guia{width:min(46vmin,200px);height:min(25vmin,108px);border-radius:16px;border:7px solid #F2F5F3;position:relative;margin:26px auto;animation:girar 1.6s ease-in-out infinite}
+.cel-guia::after{content:'';position:absolute;inset:8px;border-radius:7px;background:var(--acento);opacity:.85}
+@keyframes girar{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
+
+/* Manejando */
+#manejando{justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+.sup{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dato{background:#121A17;border-radius:14px;padding:8px 14px;text-align:left;min-width:92px}
+.dato span{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8A958E;font-weight:700}
+.dato b{font-size:28px;font-weight:900;line-height:1}
+.dato.der{text-align:right}
+#centrar{background:#16201C;color:#C9D1CC;border:1px solid #26302C;border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px}
+.volante{width:min(52vmin,260px);aspect-ratio:1;transition:transform .05s linear}
+.indicador{width:min(86vw,520px);height:46px;border-radius:999px;background:#121A17;position:relative;overflow:hidden;border:1px solid #26302C}
+.indicador::before{content:'';position:absolute;left:50%;top:8px;bottom:8px;width:2px;background:#2E3A35}
+#punto{position:absolute;top:7px;width:56px;height:30px;margin-left:-28px;left:50%;border-radius:10px;background:var(--acento);box-shadow:0 0 18px var(--acento)}
+.ayuda{font-size:14px;color:#A9B3AD;line-height:1.35}
+.turbo{width:min(86vw,520px)}
+.turbo .barra{height:12px;border-radius:99px;background:#1A2420;overflow:hidden}
+.turbo .barra i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#FFB703,#FB5607)}
+.turbo span{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8A958E;font-weight:700;margin-bottom:6px}
+#manejando.turbo-on .turbo span b{color:#FFB703}
+.flechas{display:flex;gap:14px;width:100%;max-width:520px}
+.flechas button{flex:1;height:min(26vh,150px);border:0;border-radius:22px;background:#1A2420;color:#F2F5F3;font-size:46px;font-weight:900;touch-action:none}
+.flechas button.on{background:var(--acento)}
+@media (orientation:landscape){
+  #manejando{flex-direction:row;flex-wrap:wrap;align-content:space-between;justify-content:center}
+  .sup{order:0}
+  .volante{width:min(42vh,200px)}
+  .ayuda{display:none}
+}
+</style>
+</head>
+<body>
+<div id="red" class="oculto"></div>
+
+<section id="entrada" class="movil">
+  <div class="marca"><b>Digital Sign RD</b> · <span class="lblMarca"></span></div>
+  <h1 class="titulo">Maneja la<br><span>Grand Avenue</span></h1>
+  <p id="entradaTxt">Tu celular va a ser el volante de la nueva JMC Grand Avenue.</p>
+  <form id="formEntrada" autocomplete="off">
+    <input id="nombre" class="campo" maxlength="14" placeholder="Tu nombre" enterkeyhint="go" required>
+    <button class="btn grande acento" type="submit">¡Entrar!</button>
+  </form>
+  <p class="chip" id="sinSala" style="display:none">Escanea el código QR de la pantalla para entrar.</p>
+</section>
+
+<section id="espera" class="movil oculto">
+  <div class="marca"><b>Digital Sign RD</b> · <span class="lblMarca"></span></div>
+  <h1 id="esperaTit">Estás en la fila</h1>
+  <div class="grande-n" id="esperaPos">#1</div>
+  <p id="esperaTxt">Ahora mismo está manejando otra persona.</p>
+  <div class="cel-guia"></div>
+  <p class="ayuda">Cuando te toque, sostén el celular de lado con las dos manos y gíralo como un guía.</p>
+</section>
+
+<section id="turno" class="movil oculto">
+  <h1 class="titulo">¡Te toca,<br><span id="turnoNombre">tú</span>!</h1>
+  <div class="cel-guia"></div>
+  <p>Sostén el celular <b>de lado</b> con las dos manos.<br>Gíralo como un guía para doblar.</p>
+  <button class="btn grande acento" id="arrancar" type="button">¡ARRANCAR!</button>
+  <p class="ayuda">Mantén el dedo en la pantalla para usar el <b>TURBO</b>.</p>
+</section>
+
+<section id="cuenta" class="movil oculto">
+  <p>Agarra el celular de lado…</p>
+  <div class="grande-n" id="cuentaN">3</div>
+  <div class="cel-guia"></div>
+</section>
+
+<section id="manejando" class="movil oculto">
+  <div class="sup">
+    <div class="dato"><span>Tiempo</span><b id="mTiempo">60</b></div>
+    <button id="centrar" type="button">Centrar</button>
+    <div class="dato der"><span>Puntos</span><b id="mPuntos">0</b></div>
+  </div>
+  <svg class="volante" id="volante" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="86" fill="none" stroke="#F2F5F3" stroke-width="18"/>
+    <circle cx="100" cy="100" r="22" fill="#F2F5F3"/>
+    <path d="M100 100 L28 116 M100 100 L172 116 M100 100 L100 178" stroke="#F2F5F3" stroke-width="16" stroke-linecap="round"/>
+    <rect x="88" y="6" width="24" height="18" rx="5" fill="var(--acento)"/>
+  </svg>
+  <div class="indicador"><div id="punto"></div></div>
+  <div class="flechas oculto" id="flechas"><button id="izq" type="button" aria-label="Izquierda">◀</button><button id="der" type="button" aria-label="Derecha">▶</button></div>
+  <div class="turbo"><span><b>Turbo</b><em id="turboTxt" style="font-style:normal">Mantén el dedo en la pantalla</em></span><div class="barra"><i id="turboBar"></i></div></div>
+  <p class="ayuda" id="ayudaGiro">Gira el celular como un guía. Si el carro se va solo para un lado, toca <b>Centrar</b>.</p>
+</section>
+
+<section id="fin" class="movil oculto">
+  <div class="marca"><b>Digital Sign RD</b> · <span class="lblMarca"></span></div>
+  <h1>¡Buena carrera!</h1>
+  <div class="grande-n" id="finPuntos">0</div>
+  <p>puntos</p>
+  <p class="chip" id="finDet"></p>
+  <h2 id="finPos" style="margin:0;font-size:24px;color:#FFE066"></h2>
+  <button class="btn grande acento" id="otra" type="button">Jugar otra vez</button>
+</section>
+
+<script src="../../celular/comun/lib/paho-mqtt.min.js?v=2"></script>
+<script src="../../celular/comun/util.js?v=2"></script>
+<script src="../../celular/comun/conexion.js?v=2"></script>
+<script>
+(function () {
+'use strict';
+var D = DSRD;
+var CODIGO = String(D.param('s', '')).toUpperCase();
+var MARCA = String(D.param('marca', 'JMC · Autos Corripio')).slice(0, 24);
+var COLOR = D.color(D.param('color', ''), '#E60012');
+document.documentElement.style.setProperty('--acento', COLOR);
+document.documentElement.style.setProperty('--acento-txt', D.textoSobre(COLOR));
+document.querySelectorAll('.lblMarca').forEach(function (el) { el.textContent = MARCA; });
+
+var pantallas = ['entrada', 'espera', 'turno', 'cuenta', 'manejando', 'fin'];
+var actual = 'entrada';
+function ver(id) { actual = id; pantallas.forEach(function (p) { D.$('#' + p).classList.toggle('oculto', p !== id); }); }
+function red(txt) { var r = D.$('#red'); r.textContent = txt || ''; r.classList.toggle('oculto', !txt); }
+
+var nombreInput = D.$('#nombre');
+try { nombreInput.value = localStorage.getItem('dsrd_nombre') || ''; } catch (e) {}
+if (!/^[A-Z]{4}$/.test(CODIGO) || !/^[a-z0-9]{8}$/.test(String(D.param('k', '')))) {
+  D.$('#formEntrada').style.display = 'none';
+  D.$('#sinSala').style.display = '';
+  D.$('#entradaTxt').textContent = 'Este control se abre desde la pantalla del juego.';
+}
+
+/* ---------- Sensor de giro ----------
+   Se usa la gravedad en el plano de la pantalla: funciona igual en iPhone y Android,
+   con el celular vertical o acostado hacia atrás, y no depende de si la pantalla rota. */
+var angFilt = null, angBase = null, hayGiro = false, ultGiro = 0, extremoDesde = 0;
+function difAng(a, b) { var d = a - b; while (d > 180) d -= 360; while (d < -180) d += 360; return d; }
+function alMovimiento(e) {
+  var g = e.accelerationIncludingGravity;
+  if (!g || g.x === null || g.y === null) return;
+  if (Math.hypot(g.x, g.y) < 2.2) return;   // casi acostado boca arriba: sin lectura confiable
+  var a = Math.atan2(g.y, g.x) * 180 / Math.PI;
+  angFilt = angFilt === null ? a : difAng(angFilt + difAng(a, angFilt) * 0.35, 0);
+  if (!hayGiro && !D.$('#flechas').classList.contains('oculto')) usarFlechas(false);
+  hayGiro = true; ultGiro = performance.now();
+}
+function pedirSensores() {
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      return DeviceMotionEvent.requestPermission().then(function (r) { return r === 'granted'; }).catch(function () { return false; });
+    }
+  } catch (e) {}
+  return Promise.resolve(true);
+}
+function centrar() { if (angFilt !== null) angBase = angFilt; extremoDesde = 0; }
+
+/* ---------- Controles de respaldo (sin sensor, o en computadora) ---------- */
+var flecha = 0, teclaIzq = false, teclaDer = false;
+function usarFlechas(si) {
+  D.$('#flechas').classList.toggle('oculto', !si);
+  D.$('#volante').classList.toggle('oculto', si);
+  D.$('#ayudaGiro').innerHTML = si ? 'Mantén presionadas las flechas para doblar.' : 'Gira el celular como un guía. Si el carro se va solo para un lado, toca <b>Centrar</b>.';
+}
+function botonFlecha(el, dir) {
+  function on(e) { e.preventDefault(); e.stopPropagation(); flecha = dir; el.classList.add('on'); }
+  function off(e) { if (e) e.stopPropagation(); if (flecha === dir) flecha = 0; el.classList.remove('on'); }
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+}
+botonFlecha(D.$('#izq'), -1); botonFlecha(D.$('#der'), 1);
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowLeft') teclaIzq = true;
+  if (e.key === 'ArrowRight') teclaDer = true;
+  if (e.key === ' ') turboDedos.add('tecla');
+});
+window.addEventListener('keyup', function (e) {
+  if (e.key === 'ArrowLeft') teclaIzq = false;
+  if (e.key === 'ArrowRight') teclaDer = false;
+  if (e.key === ' ') turboDedos.delete('tecla');
+});
+
+/* ---------- Turbo: dedo sobre la pantalla ---------- */
+var turboDedos = new Set();
+var zona = D.$('#manejando');
+zona.addEventListener('pointerdown', function (e) {
+  if (e.target.closest('button')) return;
+  turboDedos.add(e.pointerId);
+});
+['pointerup', 'pointercancel'].forEach(function (ev) { window.addEventListener(ev, function (e) { turboDedos.delete(e.pointerId); }); });
+D.$('#centrar').addEventListener('click', centrar);
+
+/* ---------- Valor del guía (-1 izquierda … 1 derecha) ---------- */
+function valorGiro() {
+  if (teclaIzq || teclaDer) return (teclaDer ? 1 : 0) - (teclaIzq ? 1 : 0);
+  if (!D.$('#flechas').classList.contains('oculto')) return flecha;
+  if (angFilt === null) return 0;
+  if (angBase === null) angBase = angFilt;
+  var d = difAng(angFilt, angBase), z = 3, max = 36;
+  // si lo sostiene muy torcido por más de 1.2 s, probablemente cambió de agarre: re-centrar
+  if (Math.abs(d) > 75) { if (!extremoDesde) extremoDesde = performance.now(); else if (performance.now() - extremoDesde > 1200) { centrar(); return 0; } }
+  else extremoDesde = 0;
+  var v = Math.abs(d) < z ? 0 : (Math.abs(d) - z) * Math.sign(d) / (max - z);
+  return Math.max(-1, Math.min(1, v));
+}
+
+/* ---------- Conexión ---------- */
+var con = null, enviadoS = 9, enviadoTb = -1, enviadoT = 0, finCuenta = 0, ultN = -1;
+function conectar(nombre) {
+  con = D.unirse({
+    juego: 'jmc', codigo: CODIGO, nombre: nombre,
+    alEstado: function (e, det) {
+      if (e === 'conectado') red('');
+      else if (e === 'conectando') red('Conectando con la pantalla…');
+      else if (e === 'reconectando') red('Reconectando…');
+      else if (e === 'sin-sala') red('No encuentro la pantalla. Vuelve a escanear el código.');
+      else if (e === 'error') red(det || 'Error de conexión');
+    },
+    alMensaje: alMensaje
+  });
+}
+function alMensaje(m) {
+  if (m.t === 'estado') {
+    if (m.f === 'espera') {
+      ver('espera');
+      D.$('#esperaTit').textContent = m.pos === 1 ? '¡Sigues tú!' : 'Estás en la fila';
+      D.$('#esperaPos').textContent = '#' + Math.max(1, m.pos);
+      D.$('#esperaTxt').textContent = m.juega ? 'Ahora está manejando ' + m.juega + '.' : 'Prepárate, ya casi.';
+    } else if (m.f === 'turno') {
+      if (actual !== 'turno') { D.vibrar([80, 60, 80]); D.sonido.bien(); }
+      ver('turno');
+    } else if (m.f === 'cuenta') {
+      finCuenta = performance.now() + (m.ms || 3000); ultN = -1; ver('cuenta');
+    } else if (m.f === 'manejando') {
+      if (actual !== 'manejando') { centrar(); if (typeof m.tr === 'number') D.$('#mTiempo').textContent = m.tr; }
+      ver('manejando');
+      if (!hayGiro) usarFlechas(true);
+    } else if (m.f === 'fin') {
+      ver('fin');
+      D.$('#finPuntos').textContent = D.fmt(m.p || 0);
+      D.$('#finDet').textContent = (m.m || 0) + (m.m === 1 ? ' moneda · ' : ' monedas · ') + ((m.d || 0) / 1000).toFixed(2).replace('.', ',') + ' km';
+      D.$('#finPos').textContent = m.pos ? 'Puesto #' + m.pos + ' de ' + m.total + ' hoy' : '';
+    }
+  } else if (m.t === 'hud') {
+    D.$('#mTiempo').textContent = m.tr;
+    D.$('#mPuntos').textContent = D.fmt(m.p);
+    D.$('#turboBar').style.width = Math.round((m.tb || 0) * 100) + '%';
+  } else if (m.t === 'moneda') { D.sonido.moneda(); D.vibrar(25); }
+  else if (m.t === 'choque') { D.sonido.choque(); D.vibrar([70, 40, 110]); }
+  else if (m.t === 'perdiste') {
+    ver('fin');
+    D.$('#finPuntos').textContent = '—';
+    D.$('#finDet').textContent = 'Se te pasó el turno';
+    D.$('#finPos').textContent = '';
+  }
+}
+
+D.$('#formEntrada').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var nombre = D.limpiarNombre(nombreInput.value) || 'Jugador';
+  try { localStorage.setItem('dsrd_nombre', nombreInput.value.trim()); } catch (err) {}
+  nombreInput.blur();
+  D.sonido.activar();
+  D.mantenerEncendida();
+  D.$('#turnoNombre').textContent = nombre;
+  // iPhone: el permiso del sensor se pide dentro del toque
+  pedirSensores().then(function (ok) {
+    if (ok) window.addEventListener('devicemotion', alMovimiento);
+    setTimeout(function () { if (!hayGiro) usarFlechas(true); }, 1500);
+  });
+  ver('espera');
+  D.$('#esperaTit').textContent = 'Conectando…';
+  D.$('#esperaPos').textContent = '';
+  D.$('#esperaTxt').textContent = '';
+  conectar(nombre);
+});
+D.$('#arrancar').addEventListener('click', function () {
+  D.sonido.activar();
+  if (con) con.enviar({ t: 'arrancar' });
+});
+D.$('#otra').addEventListener('click', function () {
+  if (con) con.enviar({ t: 'otra' });
+});
+
+/* ---------- Bucle: lee el guía y lo manda ~25 veces por segundo ---------- */
+setInterval(function () {
+  var s = Math.round(valorGiro() * 100) / 100;
+  var tb = turboDedos.size > 0 ? 1 : 0;
+  if (actual === 'manejando') {
+    D.$('#punto').style.left = (50 + s * 42) + '%';
+    D.$('#volante').style.transform = 'rotate(' + Math.round(s * 110) + 'deg)';
+    zona.classList.toggle('turbo-on', !!tb);
+    var t = performance.now();
+    if (con && (Math.abs(s - enviadoS) > 0.015 || tb !== enviadoTb || t - enviadoT > 250)) {
+      con.enviar({ t: 'g', s: s, tb: tb });
+      enviadoS = s; enviadoTb = tb; enviadoT = t;
+    }
+  } else if (actual === 'cuenta') {
+    var n = Math.ceil((finCuenta - performance.now()) / 1000);
+    if (n !== ultN && n >= 0) {
+      ultN = n;
+      D.$('#cuentaN').textContent = n > 0 ? n : '¡DALE!';
+      D.sonido.pitido(n === 0);
+      D.vibrar(n === 0 ? 120 : 40);
+    }
+  }
+}, 40);
+})();
+</script>
+</body>
+</html>

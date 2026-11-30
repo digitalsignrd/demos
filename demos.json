@@ -1,5 +1,15 @@
 [
   {
+    "slug": "jmc-autos-corripio",
+    "cliente": "JMC · Autos Corripio",
+    "titulo": "Maneja la nueva Grand Avenue",
+    "evento": "Lanzamiento JMC Grand Avenue 4WD",
+    "descripcion": "Carrera en primera persona desde la cabina de la Grand Avenue: el celular del visitante es el guía (escanea el QR de la pantalla). Monedas, turbo, tráfico, ranking del día y presentación del modelo al final.",
+    "clave": "",
+    "color": "#E60012",
+    "fecha": "2026-11"
+  },
+  {
     "slug": "sersalud",
     "cliente": "Ser Salud",
     "titulo": "Evaluación de Salud Ocupacional",
