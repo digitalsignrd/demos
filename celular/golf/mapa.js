@@ -9,6 +9,7 @@ export function crearMapa(lienzo) {
   var esc = 1, cu = 0, cv = 0, W = 1, H = 1, dpr = 1;
   var bola = { x: 0, z: 0 }, apunte = 0, previos = [], actual = null, avance = 1, colorMarca = '#17375E';
   var TINTA = '#0E3B2E';
+  var capas = {};
 
   function aMapa(x, z) {
     var dx = x - o.x, dz = z - o.z, u = dx * r.x + dz * r.z, v = dx * f.x + dz * f.z;
@@ -65,7 +66,7 @@ export function crearMapa(lienzo) {
     c.save(); contorno(0); c.clip();
 
     // curvas de nivel (marching squares) en el marco girado
-    var N = 90, pasoU = (W / esc) / N, pasoV = (H / esc) / N;
+    var N = 72, pasoU = (W / esc) / N, pasoV = (H / esc) / N;
     var u0 = cu - (W / esc) / 2, v0 = cv - (H / esc) / 2;
     var alt = new Float32Array((N + 1) * (N + 1)), hmin = 1e9, hmax = -1e9, i, j;
     for (j = 0; j <= N; j++) for (i = 0; i <= N; i++) {
@@ -180,13 +181,20 @@ export function crearMapa(lienzo) {
     tamano: tamano,
     colorMarca: function (c) { colorMarca = c; dibujar(); },
     // green nuevo o bola en otra posición (re-orienta: la línea al hoyo siempre hacia arriba)
+    // green nuevo: se orienta con la línea de salida y se pinta el fondo (guardado por green);
+    // en los golpes siguientes solo se mueve la bola (el fondo no se recalcula)
     preparar: function (green, x, z, nuevoHoyo) {
-      if (Math.abs(lienzo.clientWidth - W) > 1 || Math.abs(lienzo.clientHeight - H) > 1) { G = null; tamano(); }
-      G = green; o = { x: x, z: z }; bola = { x: x, z: z }; apunte = 0;
-      if (nuevoHoyo) { previos = []; actual = null; }
-      else if (actual) { previos.push(actual); if (previos.length > 3) previos.shift(); actual = null; }
+      var cambioTam = Math.abs(lienzo.clientWidth - W) > 1 || Math.abs(lienzo.clientHeight - H) > 1;
+      if (cambioTam) { G = null; tamano(); }
+      bola = { x: x, z: z }; apunte = 0;
+      if (nuevoHoyo || G !== green || cambioTam) {
+        G = green; o = { x: x, z: z }; previos = []; actual = null;
+        orientar();
+        var clave = green.def.id + '|' + lienzo.width + 'x' + lienzo.height;
+        capa = capas[clave] || (capas[clave] = (pintarBase(), capa));
+      } else if (actual) { previos.push(actual); if (previos.length > 3) previos.shift(); actual = null; }
       avance = 1;
-      orientar(); pintarBase(); dibujar();
+      dibujar();
     },
     apuntar: function (g) { apunte = g; dibujar(); },
     tiro: function (sim) { actual = sim; avance = 0; dibujar(); },

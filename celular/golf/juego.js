@@ -12,7 +12,10 @@
  *   max=4            golpes máximos por hoyo (modo golf)      gimme=15     a menos de 15 cm se concede
  *   stimp=10         velocidad del green (7 lento – 13 torneo)
  *   sensibilidad=1   >1: el mismo swing pega más fuerte       bandera=0    sin bandera en el hoyo
- *   calidad=baja     dibuja a menor resolución (tótems o TV box con poca potencia)
+ *   calidad=baja     dibuja a menor resolución (tótems o TV box con poca potencia); alta: más nítido en equipos potentes
+ *                    (de todas formas la resolución baja sola si el equipo no llega a 45 cuadros por segundo)
+ *   resolucion=0.8   fija la resolución (0.4–2) y apaga el ajuste automático
+ *   fps=1            muestra los cuadros por segundo y la resolución (para diagnosticar)
  *   kiosk=1          oculta el botón de pantalla completa
  */
 import * as F from './fisica.js';
@@ -54,7 +57,11 @@ marcaDom(D.$('#lobMarca'));
 marcaDom(D.$('#chipMarca'));
 
 /* ===================== Escena y mapa ===================== */
-var escena = crearEscena(D.$('#escena'), { color: COLOR, pixel: D.param('calidad', '') === 'baja' ? 0.75 : 1.5 });
+var CALIDAD = D.param('calidad', '');
+var cfgEscena = CALIDAD === 'baja' ? { color: COLOR, pixel: 0.75, pixelMin: 0.5, antialias: false }
+  : CALIDAD === 'alta' ? { color: COLOR, pixel: 1.5, pixelMin: 0.75, antialias: true } : { color: COLOR, pixel: 1, pixelMin: 0.6 };
+if (D.param('resolucion', '')) { var rf = D.num('resolucion', 1, 0.4, 2); cfgEscena.pixel = rf; cfgEscena.pixelMin = rf; cfgEscena.resolucionFija = true; }
+var escena = crearEscena(D.$('#escena'), cfgEscena);
 var mapa = crearMapa(D.$('#mapa'));
 mapa.colorMarca(COLOR);
 function redimensionar() { escena.tamano(window.innerWidth, window.innerHeight); mapa.tamano(); }
@@ -153,10 +160,10 @@ var Sonido = (function () {
     },
     aplauso: function (fuerza) {
       if (!ctx()) return;
-      var t = ahora() + 0.25, n = Math.round(50 + 90 * fuerza);
+      var t = ahora() + 0.25, n = Math.round(26 + 34 * fuerza);
       for (var i = 0; i < n; i++) {
         var dt = Math.random() * (1.4 + 1.4 * fuerza), env = Math.exp(-dt * 1.1);
-        rafaga(t + dt, 0.02 + Math.random() * 0.02, 1100 + Math.random() * 2000, 1.1, 0.07 * env * (0.5 + Math.random() * 0.7));
+        rafaga(t + dt, 0.025 + Math.random() * 0.025, 1100 + Math.random() * 2000, 1.1, 0.1 * env * (0.5 + Math.random() * 0.7));
       }
     },
     turno: function () { if (!ctx()) return; var t = ahora(); tono(t, 660, 0, 0.12, 0.14, 'triangle'); tono(t + 0.12, 990, 0, 0.22, 0.14, 'triangle'); }
@@ -417,6 +424,38 @@ function apuntarA(a) {
   escena.apuntar(ronda.ap);
   mapa.apuntar(ronda.ap);
 }
+/* La física de cada putt corre en segundo plano para que la pantalla no se congele.
+   Si el navegador no lo permite, se calcula aquí mismo. */
+var trabajo = null, trabajoListo = false, numTiro = 0;
+try {
+  trabajo = new Worker(new URL('./fisica-trabajo.js?v=2', import.meta.url), { type: 'module' });
+  trabajo.onmessage = function (e) {
+    var m = e.data, T = tiroActual;
+    if (m.t === 'listo') { trabajoListo = true; return; }
+    if (!T || m.n !== T.n) return;
+    if (m.t === 'tiro') { if (!T.sim) { T.sim = m.sim; if (T.impacto) lanzar(); } }
+    else if (m.t === 'ideal') { if (!T.vId) { T.vId = m.vId; mostrarFuerza(T); } }
+  };
+  trabajo.onerror = function () { trabajo = null; trabajoListo = false; };
+} catch (e) { trabajo = null; }
+function calcularTiro(T, dir) {
+  var R = ronda;
+  if (trabajo && trabajoListo) {
+    trabajo.postMessage({ t: 'tiro', n: T.n, id: R.G.def.id, stimp: STIMP, bandera: BANDERA, x: T.x0, z: T.z0, dx: dir[0], dz: dir[1], v0: T.v0 });
+    setTimeout(function () { if (tiroActual === T && !T.sim) calcularAqui(T, dir); }, 700);
+  } else calcularAqui(T, dir);
+}
+function calcularAqui(T, dir) {
+  var R = ronda; if (!R || T.sim) return;
+  T.sim = F.simular(R.G, T.x0, T.z0, dir[0], dir[1], T.v0);
+  if (T.impacto) lanzar();
+  setTimeout(function () {
+    if (tiroActual !== T || !ronda || T.vId) return;
+    T.vId = F.velocidadIdeal(R.G, T.x0, T.z0, dir[0], dir[1]);
+    mostrarFuerza(T);
+  }, 300);
+}
+function mostrarFuerza(T) { if (T.vId) hudFuerza(T.v0 / T.vId * 100, T.w); }
 function recibirGolpe(m) {
   var R = ronda; if (!R || fase !== 'apuntar') return;
   var w = clamp(+m.w || 0, 0, 900);
@@ -424,20 +463,20 @@ function recibirGolpe(m) {
   if (isFinite(+m.a)) apuntarA(+m.a);
   var v0 = clamp(K_SWING * SENS * w * Math.PI / 180, 0.08, 9);
   var dir = F.direccion(R.G, R.bola.x, R.bola.z, R.ap);
-  var sim = F.simular(R.G, R.bola.x, R.bola.z, dir[0], dir[1], v0);
-  var vId = F.velocidadIdeal(R.G, R.bola.x, R.bola.z, dir[0], dir[1]);
   var D0 = Math.hypot(R.G.hoyo.x - R.bola.x, R.G.hoyo.z - R.bola.z);
-  tiroActual = { sim: sim, w: w, v0: v0, vId: vId, D0: D0, x0: R.bola.x, z0: R.bola.z, t: 0, lanzado: false };
+  var T = tiroActual = { n: ++numTiro, sim: null, w: w, v0: v0, vId: null, D0: D0, x0: R.bola.x, z0: R.bola.z, t: 0, lanzado: false, impacto: false };
   R.golpes++;
   fase = 'golpe'; tFase = Date.now();
   aviso(''); D.$('#hTiempo').textContent = '';
-  hudSwing('golpe'); hudFuerza(v0 / vId * 100, w);
+  hudSwing('golpe', 'Swing a ' + Math.round(w) + '°/s'); hudFuerza(null);
   hudHoyo();
   actualizarTodos();
-  escena.palo.golpear(w, lanzar);
+  calcularTiro(T, dir);
+  // el palo baja a la velocidad medida; la bola sale cuando el palo llega y la física ya está lista
+  escena.palo.golpear(w, function () { T.impacto = true; if (T.sim) lanzar(); });
 }
 function lanzar() {
-  var T = tiroActual; if (!T || T.lanzado) return;
+  var T = tiroActual; if (!T || T.lanzado || !T.sim) return;
   T.lanzado = true;
   Sonido.golpe(T.v0);
   Sonido.rodar(true);
@@ -446,6 +485,7 @@ function lanzar() {
   escena.jugar(T.sim, alEvento, finTiro);
   setTimeout(function () { if (fase === 'rodando') escena.palo.ocultar(); }, 650);
   hudSwing('rodando', 'Swing a ' + Math.round(T.w) + '°/s');
+  mostrarFuerza(T);
 }
 function alEvento(tipo) {
   if (tipo === 'lip' || tipo === 'salto') Sonido.lip();
@@ -601,10 +641,7 @@ function logica(ahora) {
     var p = pendiente; pendiente = null;
     if (p.ronda === ronda) p.fn();
   }
-  if (fase === 'lobby') {
-    if (ahora - lobbyDesde > 30000 && N_HOYOS > 1) { lobbyDesde = ahora; lobbyIdx++; greenDeLobby(); }
-    return;
-  }
+  if (fase === 'lobby') return;
   if (fase === 'listo') {
     if (ahora - tFase > 35000 || (!conectado(activo) && ahora - tFase > 12000)) perderTurno('tiempo');
     return;
@@ -676,6 +713,18 @@ var sala = D.crearSala({
 
 /* ===================== Arranque ===================== */
 greenDeLobby();
+// los greens de la ronda se preparan uno por uno mientras está el lobby: al cambiar de hoyo ya no hay que calcular nada
+(function precargar(i) {
+  var lista = AZAR ? GREENS : GREENS.slice(0, N_HOYOS);
+  if (i >= lista.length) return;
+  setTimeout(function () { escena.precargar(green(lista[i])); precargar(i + 1); }, 700);
+})(1);
+if (D.param('fps', '') === '1') {
+  var fpsEl = document.createElement('div');
+  fpsEl.style.cssText = 'position:fixed;right:10px;top:10px;z-index:60;background:rgba(0,0,0,.6);color:#fff;font:600 13px/1.3 system-ui;padding:6px 10px;border-radius:8px;pointer-events:none';
+  document.body.appendChild(fpsEl);
+  setInterval(function () { var r = escena.rendimiento(); fpsEl.textContent = r.fps + ' fps · resolución ' + r.resolucion + '× · suavizado ' + (r.suavizado ? 'sí' : 'no') + (r.gpu ? ' · ' + r.gpu.slice(0, 60) : ''); }, 1000);
+}
 pintarRanking(D.$('#ranking'));
 refrescarFila();
 mostrar('lobby');
@@ -707,4 +756,4 @@ document.addEventListener('fullscreenchange', function () { pc.classList.toggle(
 if (D.param('kiosk', '') !== '') pc.classList.add('oculto');
 
 // para probar: window.__golf da acceso al estado desde la consola
-window.__golf = { escena: escena, F: F, get ronda() { return ronda; }, get fase() { return fase; }, golpe: function (w, a) { recibirGolpe({ w: w, a: a }); } };
+window.__golf = { escena: escena, F: F, get ronda() { return ronda; }, get fase() { return fase; }, get segundoPlano() { return !!(trabajo && trabajoListo); }, golpe: function (w, a) { recibirGolpe({ w: w, a: a }); } };

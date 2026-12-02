@@ -178,10 +178,11 @@ export function simular(green, x0, z0, dx, dz, v0, opciones) {
   }
   muestra(); sigMuestra = 1 / HZ_TRAZO;
 
+  var paso = 0, sup = 'green';
   while (t < maxT) {
     var px = s.x, pz = s.z;
     green.grad(s.x, s.z, gr);
-    var sup = green.superficie(s.x, s.z);
+    if ((paso++ & 1) === 0) sup = green.superficie(s.x, s.z);
     var ar = green.decel * factorSup[sup];
     var ax = -K_ROD * G * gr[0], az = -K_ROD * G * gr[1];
     var vx = s.vx, vz = s.vz, sp = Math.hypot(vx, vz);
@@ -257,7 +258,7 @@ export function simular(green, x0, z0, dx, dz, v0, opciones) {
     }
 
     if (t >= sigMuestra) { muestra(); sigMuestra += 1 / HZ_TRAZO; }
-    if (green.distBorde(s.x, s.z) < -8) { s.vx = s.vz = 0; quieta = true; break; }
+    if ((paso & 15) === 0 && green.distBorde(s.x, s.z) < -8) { s.vx = s.vz = 0; quieta = true; break; }
   }
   if (!resultado.adentro) muestra();
   var dFinal = Math.hypot(s.x - hx, s.z - hz);
@@ -277,17 +278,46 @@ export function simular(green, x0, z0, dx, dz, v0, opciones) {
 }
 
 /* Velocidad que deja la bola ~35 cm pasada del hoyo (medido en la dirección del hoyo),
- * golpeando en la dirección dada. Sirve para decirle al jugador si le dio duro o suave. */
+ * golpeando en la dirección dada. Sirve para decirle al jugador si le dio duro o suave.
+ * Búsqueda binaria con un rodado rápido (paso de 1/120 s, sin hoyo) que arranca cerca de la
+ * respuesta (estimada con la pendiente media) y corta en cuanto la bola se pasa de largo. */
+var FACTOR_SUP = { green: 1, collar: SUPERFICIES.collar.factor, rough: SUPERFICIES.rough.factor, bunker: SUPERFICIES.bunker.factor };
+function avanceFinal(green, x, z, dx, dz, v0, fx, fz, lim) {
+  var n = Math.hypot(dx, dz) || 1, vx = dx / n * v0, vz = dz / n * v0, x0 = x, z0 = z;
+  var h = 1 / 120, gr = [0, 0], fac = 1;
+  for (var k = 0; k < 3000; k++) {
+    if ((k & 3) === 0) fac = FACTOR_SUP[green.superficie(x, z)];
+    green.grad(x, z, gr);
+    var ar = green.decel * fac, ax = -K_ROD * G * gr[0], az = -K_ROD * G * gr[1];
+    var sp = Math.hypot(vx, vz);
+    if (sp < 1e-7) {
+      var fg = Math.hypot(ax, az);
+      if (fg <= ar * 1.05) break;
+      var q = (fg - ar) / fg; vx = ax * q * h; vz = az * q * h;
+    } else {
+      vx += ax * h; vz += az * h; sp = Math.hypot(vx, vz);
+      var c = ar * h;
+      if (sp <= c) { vx = 0; vz = 0; } else { var f = (sp - c) / sp; vx *= f; vz *= f; }
+    }
+    x += vx * h; z += vz * h;
+    var av = (x - x0) * fx + (z - z0) * fz;
+    if (av > lim) return av;
+  }
+  return (x - x0) * fx + (z - z0) * fz;
+}
 export function velocidadIdeal(green, x0, z0, dx, dz, pasado) {
   pasado = pasado === undefined ? 0.35 : pasado;
   var hx = green.hoyo.x - x0, hz = green.hoyo.z - z0, D = Math.hypot(hx, hz);
-  var fx = hx / D, fz = hz / D, meta = D + pasado;
-  var lo = 0.1, hi = 9;
-  for (var i = 0; i < 24; i++) {
+  var fx = hx / D, fz = hz / D, meta = D + pasado, lim = meta + 3;
+  var dh = green.h(green.hoyo.x, green.hoyo.z) - green.h(x0, z0);
+  var a = Math.max(0.15, green.decel + K_ROD * G * dh / Math.max(D, 0.3));
+  var est = Math.sqrt(2 * a * meta);
+  var lo = Math.max(0.05, est * 0.55), hi = est * 1.7;
+  if (avanceFinal(green, x0, z0, dx, dz, hi, fx, fz, lim) < meta) hi = 9;
+  if (avanceFinal(green, x0, z0, dx, dz, lo, fx, fz, lim) >= meta) lo = 0.05;
+  for (var i = 0; i < 15; i++) {
     var mid = (lo + hi) / 2;
-    var r = simular(green, x0, z0, dx, dz, mid, { sinHoyo: true, guardar: false });
-    var avance = (r.x - x0) * fx + (r.z - z0) * fz;
-    if (avance < meta) lo = mid; else hi = mid;
+    if (avanceFinal(green, x0, z0, dx, dz, mid, fx, fz, lim) < meta) lo = mid; else hi = mid;
   }
   return (lo + hi) / 2;
 }
