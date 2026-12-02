@@ -2,8 +2,8 @@
  * Digital Sign RD · Putt Perfecto — la física corre aquí, en segundo plano,
  * para que la pantalla nunca se congele calculando un putt.
  */
-import * as F from './fisica.js?v=2';
-import { GREENS } from './greens.js?v=2';
+import * as F from './fisica.js?v=3';
+import { GREENS } from './greens.js?v=3';
 
 var cache = {};
 function green(id, stimp, bandera) {
@@ -16,6 +16,13 @@ function green(id, stimp, bandera) {
 }
 self.onmessage = function (e) {
   var m = e.data;
+  if (m && m.t === 'calentar') {
+    // al empezar cada hoyo: deja lista la física de ese green antes del primer golpe
+    var gc = green(m.id, m.stimp, m.bandera);
+    F.simular(gc, m.x, m.z, m.dx, m.dz, 1.2);
+    F.velocidadIdeal(gc, m.x, m.z, m.dx, m.dz);
+    return;
+  }
   if (!m || m.t !== 'tiro') return;
   var g = green(m.id, m.stimp, m.bandera);
   var sim = F.simular(g, m.x, m.z, m.dx, m.dz, m.v0);

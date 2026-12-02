@@ -3,13 +3,15 @@
  * Como la página de un libro de greens: curvas de nivel cada 2 cm y flechas que apuntan
  * hacia donde cae la bola (más larga = más pendiente). La línea bola → hoyo va siempre hacia arriba.
  */
-export function crearMapa(lienzo) {
-  var ctx = lienzo.getContext('2d');
+export function crearMapa(lienzoBase, lienzoDin) {
+  // dos capas: la base (green, curvas, flechas, bunkers) se pinta una vez por hoyo;
+  // la dinámica (rastros, línea de tiro, hoyo, bola) es lo único que se redibuja
+  var ctxB = lienzoBase.getContext('2d'), ctx = lienzoDin.getContext('2d');
   var G = null, capa = null, o = { x: 0, z: 0 }, f = { x: 0, z: -1 }, r = { x: 1, z: 0 };
-  var esc = 1, cu = 0, cv = 0, W = 1, H = 1, dpr = 1;
+  var esc = 1, cu = 0, cv = 0, W = 1, H = 1, dpr = 1, densidad = 0;
   var bola = { x: 0, z: 0 }, apunte = 0, previos = [], actual = null, avance = 1, colorMarca = '#17375E';
   var TINTA = '#0E3B2E';
-  var capas = {};
+  var capas = {}, nCapas = 0;
 
   function aMapa(x, z) {
     var dx = x - o.x, dz = z - o.z, u = dx * r.x + dz * r.z, v = dx * f.x + dz * f.z;
@@ -17,12 +19,27 @@ export function crearMapa(lienzo) {
   }
   function aMundo(u, v) { return [o.x + r.x * u + f.x * v, o.z + r.z * u + f.z * v]; }
 
-  function tamano() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = Math.max(10, lienzo.clientWidth); H = Math.max(10, lienzo.clientHeight);
-    lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
-    if (G) { orientar(); pintarBase(); }
+  // dens = píxeles reales por píxel del escenario 1080×1920 (escala del tótem × devicePixelRatio)
+  function tamano(dens) {
+    if (dens) densidad = dens;
+    dpr = Math.max(0.5, Math.min(2, densidad || window.devicePixelRatio || 1));
+    W = Math.max(10, lienzoBase.clientWidth); H = Math.max(10, lienzoBase.clientHeight);
+    var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    [lienzoBase, lienzoDin].forEach(function (l) { if (l.width !== pw) l.width = pw; if (l.height !== ph) l.height = ph; });
+    if (G) { orientar(); ponerBase(); }
     dibujar();
+  }
+
+  function ponerBase() {
+    var clave = G.def.id + '|' + lienzoBase.width + 'x' + lienzoBase.height;
+    if (!capas[clave]) {
+      if (nCapas > 16) { capas = {}; nCapas = 0; }
+      capas[clave] = pintarBase(); nCapas++;
+    }
+    capa = capas[clave];
+    ctxB.setTransform(1, 0, 0, 1, 0, 0);
+    ctxB.clearRect(0, 0, lienzoBase.width, lienzoBase.height);
+    ctxB.drawImage(capa, 0, 0);
   }
 
   function orientar() {
@@ -42,9 +59,9 @@ export function crearMapa(lienzo) {
   }
 
   function pintarBase() {
-    capa = document.createElement('canvas');
-    capa.width = lienzo.width; capa.height = lienzo.height;
-    var c = capa.getContext('2d');
+    var lamina = document.createElement('canvas');
+    lamina.width = lienzoBase.width; lamina.height = lienzoBase.height;
+    var c = lamina.getContext('2d');
     c.scale(dpr, dpr);
     // antegreen y green
     function contorno(margen) {
@@ -130,14 +147,14 @@ export function crearMapa(lienzo) {
       }
       c.fillStyle = '#F1E7CB'; c.fill(); c.strokeStyle = 'rgba(120,96,48,.35)'; c.lineWidth = 1; c.stroke();
     });
+    return lamina;
   }
   var SEGS = { 1: [3, 2], 2: [2, 1], 3: [3, 1], 4: [0, 1], 5: [3, 0, 2, 1], 6: [0, 2], 7: [3, 0], 8: [3, 0], 9: [0, 2], 10: [0, 1, 2, 3], 11: [0, 1], 12: [3, 1], 13: [2, 1], 14: [3, 2] };
 
   function dibujar() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+    ctx.clearRect(0, 0, lienzoDin.width, lienzoDin.height);
     if (!G) return;
-    if (capa) ctx.drawImage(capa, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     // rastros de los golpes anteriores
@@ -184,17 +201,15 @@ export function crearMapa(lienzo) {
     // green nuevo: se orienta con la línea de salida y se pinta el fondo (guardado por green);
     // en los golpes siguientes solo se mueve la bola (el fondo no se recalcula)
     preparar: function (green, x, z, nuevoHoyo) {
-      var cambioTam = Math.abs(lienzo.clientWidth - W) > 1 || Math.abs(lienzo.clientHeight - H) > 1;
-      if (cambioTam) { G = null; tamano(); }
+      var nuevo = nuevoHoyo || G !== green;
       bola = { x: x, z: z }; apunte = 0;
-      if (nuevoHoyo || G !== green || cambioTam) {
-        G = green; o = { x: x, z: z }; previos = []; actual = null;
-        orientar();
-        var clave = green.def.id + '|' + lienzo.width + 'x' + lienzo.height;
-        capa = capas[clave] || (capas[clave] = (pintarBase(), capa));
-      } else if (actual) { previos.push(actual); if (previos.length > 3) previos.shift(); actual = null; }
+      if (nuevo) { G = green; o = { x: x, z: z }; previos = []; actual = null; }
+      else if (actual) { previos.push(actual); if (previos.length > 3) previos.shift(); actual = null; }
       avance = 1;
-      dibujar();
+      // si el mapa estaba oculto al medirse, se vuelve a medir (tamano orienta, pone la base y dibuja)
+      var cambioTam = Math.abs(lienzoBase.clientWidth - W) > 1 || Math.abs(lienzoBase.clientHeight - H) > 1;
+      if (cambioTam) tamano();
+      else { if (nuevo) { orientar(); ponerBase(); } dibujar(); }
     },
     apuntar: function (g) { apunte = g; dibujar(); },
     tiro: function (sim) { actual = sim; avance = 0; dibujar(); },

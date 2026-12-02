@@ -160,7 +160,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 
 <script src="../comun/lib/paho-mqtt.min.js?v=2"></script>
 <script src="../comun/util.js?v=2"></script>
-<script src="../comun/conexion.js?v=2"></script>
+<script src="../comun/conexion.js?v=3"></script>
 <script src="pendulo.js?v=1"></script>
 <script>
 (function () {
@@ -345,6 +345,8 @@ window.addEventListener('keydown', function (e) {
 function golpe(w, top, modo) {
   if (!armado || golpeEnviado) return;
   golpeEnviado = true; armado = false;
+  // primero sale el mensaje; el sonido, la vibración y la pantalla del celular van después
+  if (con) con.enviar({ t: 'golpe', w: Math.round(w * 10) / 10, a: ap, top: Math.round(top * 10) / 10, m: modo, r: Math.round(rtt) });
   pendulo.desarmar();
   tock(Math.min(1, w / 160));
   D.vibrar(w > 120 ? 45 : 28);
@@ -352,7 +354,6 @@ function golpe(w, top, modo) {
   D.$('#est').textContent = '¡Golpe!';
   D.$('#sub').textContent = 'Swing a ' + Math.round(w) + '°/s · mira la pantalla';
   dibujarPalo(0);
-  if (con) con.enviar({ t: 'golpe', w: Math.round(w * 10) / 10, a: ap, top: Math.round(top * 10) / 10, m: modo });
 }
 
 /* ================= Estado visible del grip ================= */
@@ -390,11 +391,14 @@ function enviarSwing(forzarEstado, thDedo) {
   // los cambios de estado salen al instante; el ángulo en movimiento, ~15 veces por segundo
   if (e === ultEstado && !(moviendo && t - ultEnvioSw > 66)) return;
   ultEnvioSw = t; ultEstado = e;
-  con.enviar({ t: 'sw', a: Math.round(th * 10) / 10, e: e });
+  // w (°/s) deja que la pantalla siga moviendo el palo entre un mensaje y otro
+  con.enviar({ t: 'sw', a: Math.round(th * 10) / 10, e: e, w: thDedo === undefined ? Math.round(pendulo.omega || 0) : 0 });
 }
 
 /* ================= Conexión ================= */
-var con = null, tRes = null;
+var con = null, tRes = null, rtt = 0;
+// cada 3 s mide la ida y vuelta celular → pantalla → celular (se ve en la pantalla con ?fps=1)
+setInterval(function () { if (con) con.enviar({ t: 'eco', c: Math.round(performance.now()), r: Math.round(rtt) }); }, 3000);
 function conectar(nombre) {
   con = D.unirse({
     juego: 'golf', codigo: CODIGO, nombre: nombre,
@@ -419,6 +423,11 @@ function marcaHoyo(m) {
   D.$('#jHoyo').title = m.nombre || '';
 }
 function alMensaje(m) {
+  if (m.t === 'eco') {
+    var ida = performance.now() - (+m.c || 0);
+    if (ida > 0 && ida < 20000) rtt = rtt ? rtt * 0.7 + ida * 0.3 : ida;
+    return;
+  }
   if (m.t === 'estado') {
     if (m.f === 'espera') {
       ver('espera'); armado = false; pendulo.desarmar();
@@ -518,6 +527,8 @@ D.$('#modo').addEventListener('click', function () { if (hayGiro || !modoDedo) u
 window.addEventListener('keydown', function (e) {
   if (e.key === ' ' && armado && !golpeEnviado && D.modoLocal) golpe(70, 15, 'dedo');
 });
+// para diagnóstico: por dónde va la señal y cuánto tarda la ida y vuelta
+window.__control = { get via() { return con ? con.via : null; }, get rtt() { return Math.round(rtt); } };
 })();
 </script>
 </body>

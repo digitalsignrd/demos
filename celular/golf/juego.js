@@ -18,10 +18,10 @@
  *   fps=1            muestra los cuadros por segundo y la resolución (para diagnosticar)
  *   kiosk=1          oculta el botón de pantalla completa
  */
-import * as F from './fisica.js?v=2';
-import { GREENS } from './greens.js?v=2';
-import { crearEscena } from './escena.js?v=2';
-import { crearMapa } from './mapa.js?v=2';
+import * as F from './fisica.js?v=3';
+import { GREENS } from './greens.js?v=3';
+import { crearEscena } from './escena.js?v=3';
+import { crearMapa } from './mapa.js?v=3';
 
 var D = window.DSRD;
 
@@ -62,9 +62,18 @@ var cfgEscena = CALIDAD === 'baja' ? { color: COLOR, pixel: 0.75, pixelMin: 0.5,
   : CALIDAD === 'alta' ? { color: COLOR, pixel: 1.5, pixelMin: 0.75, antialias: true } : { color: COLOR, pixel: 1, pixelMin: 0.6 };
 if (D.param('resolucion', '')) { var rf = D.num('resolucion', 1, 0.4, 2); cfgEscena.pixel = rf; cfgEscena.pixelMin = rf; cfgEscena.resolucionFija = true; }
 var escena = crearEscena(D.$('#escena'), cfgEscena);
-var mapa = crearMapa(D.$('#mapa'));
+var mapa = crearMapa(D.$('#mapa'), D.$('#mapa2'));
 mapa.colorMarca(COLOR);
-function redimensionar() { escena.tamano(window.innerWidth, window.innerHeight); mapa.tamano(); }
+/* Pantalla de tótem fija: 1080 × 1920. En el tótem queda 1:1; en otra pantalla se escala para caber (con franjas). */
+var ESC_W = 1080, ESC_H = 1920;
+function redimensionar() {
+  var s = Math.min(window.innerWidth / ESC_W, window.innerHeight / ESC_H);
+  var ox = (window.innerWidth - ESC_W * s) / 2, oy = (window.innerHeight - ESC_H * s) / 2;
+  D.$('#totem').style.transform = 'translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px) scale(' + s.toFixed(5) + ')';
+  var dens = s * (window.devicePixelRatio || 1);   // píxeles reales por píxel del escenario
+  escena.tamano(ESC_W, ESC_H, dens);
+  mapa.tamano(dens);
+}
 window.addEventListener('resize', redimensionar);
 redimensionar();
 
@@ -129,6 +138,7 @@ var Sonido = (function () {
   function ahora() { var c = ctx(); return c ? c.currentTime : 0; }
   return {
     activar: ctx,
+    preparar: function () { if (ctx()) ruido(); },
     golpe: function (v) { if (!ctx()) return; var t = ahora(), k = Math.min(1, v / 4); rafaga(t, 0.05, 2400, 1.3, 0.3 + 0.5 * k); tono(t, 1150, 640, 0.07, 0.14 + 0.12 * k); },
     rodar: function (si) {
       var c = ctx(), b = ruido(); if (!c || !b) return;
@@ -287,7 +297,7 @@ function pintarRanking(el, lista, marcado) {
   el.innerHTML = h + '<ol>' + top.map(function (x) {
     var val, det, cls = '';
     if (MODO === 'reto') { val = x.e; det = (x.e === 1 ? '1 embocada · ' : x.e + ' embocadas · ') + fmtDist(x.dt); }
-    else { val = fmtPar(x.s); det = x.g + ' golpes'; cls = x.s < 0 ? 'bajo' : ''; }
+    else { val = fmtPar(x.s); det = x.g + (x.g === 1 ? ' golpe' : ' golpes'); cls = x.s < 0 ? 'bajo' : ''; }
     return '<li' + (x === marcado ? ' class="yo"' : '') + '><span>' + D.esc(x.n) + '</span><b class="' + cls + '">' + val + '<small>' + det + '</small></b></li>';
   }).join('') + '</ol>';
 }
@@ -302,7 +312,9 @@ function programar(ms, fn) { pendiente = { en: Date.now() + ms, fn: fn, ronda: r
 
 function conectado(id) { var j = sala.jugador(id); return !!(j && j.conectado); }
 function nombreDe(id) { var j = sala.jugador(id); return j ? j.nombre : 'Jugador'; }
+function ajusteSeguro() { escena.ajusteResolucion(fase === 'lobby' || fase === 'listo' || fase === 'intro' || fase === 'resultado'); }
 function mostrar(id) {
+  ajusteSeguro();
   ['lobby', 'listo', 'resultado'].forEach(function (x) { D.$('#' + x).classList.toggle('oculto', x !== id); });
   D.$('#velo').style.opacity = id ? '1' : '0';
   var jugando = !!ronda && fase !== 'resultado' && fase !== 'listo';
@@ -364,6 +376,7 @@ function avanzar() {
   if (!cola.length) { activo = null; mostrar('lobby'); actualizarTodos(); return; }
   activo = cola[0];
   fase = 'listo'; tFase = Date.now();
+  Sonido.preparar();
   D.$('#listoNombre').textContent = nombreDe(activo);
   Sonido.turno();
   mostrar('listo');
@@ -384,6 +397,7 @@ function iniciarHoyo(i) {
   escena.palo.ocultar();
   escena.ayudas(true);
   mapa.preparar(R.G, R.bola.x, R.bola.z, true);
+  calentarFisica(R);
   fase = 'intro'; tFase = Date.now();
   mostrar(null);
   hudHoyo(); hudJugador(); hudSwing('espera'); hudFuerza(null);
@@ -428,7 +442,7 @@ function apuntarA(a) {
    Si el navegador no lo permite, se calcula aquí mismo. */
 var trabajo = null, trabajoListo = false, numTiro = 0;
 try {
-  trabajo = new Worker(new URL('./fisica-trabajo.js?v=2', import.meta.url), { type: 'module' });
+  trabajo = new Worker(new URL('./fisica-trabajo.js?v=3', import.meta.url), { type: 'module' });
   trabajo.onmessage = function (e) {
     var m = e.data, T = tiroActual;
     if (m.t === 'listo') { trabajoListo = true; return; }
@@ -438,6 +452,11 @@ try {
   };
   trabajo.onerror = function () { trabajo = null; trabajoListo = false; };
 } catch (e) { trabajo = null; }
+function calentarFisica(R) {
+  if (!trabajo || !trabajoListo) return;
+  var dx = R.G.hoyo.x - R.bola.x, dz = R.G.hoyo.z - R.bola.z, L = Math.hypot(dx, dz) || 1;
+  trabajo.postMessage({ t: 'calentar', id: R.G.def.id, stimp: STIMP, bandera: BANDERA, x: R.bola.x, z: R.bola.z, dx: dx / L, dz: dz / L });
+}
 function calcularTiro(T, dir) {
   var R = ronda;
   if (trabajo && trabajoListo) {
@@ -606,7 +625,7 @@ function terminarRonda() {
   } else {
     D.$('#resK').textContent = 'Tarjeta de ' + R.hoyos.length + (R.hoyos.length === 1 ? ' hoyo' : ' hoyos');
     tb.textContent = fmtPar(item.s); tb.classList.toggle('bajo', item.s < 0);
-    tt.textContent = item.g + ' golpes · par ' + item.p;
+    tt.textContent = item.g + (item.g === 1 ? ' golpe' : ' golpes') + ' · par ' + item.p;
   }
   var h = '<tr><th>Hoyo</th>' + R.tarjeta.map(function (x, i) { return '<th>' + (i + 1) + '</th>'; }).join('') + '</tr>';
   if (MODO === 'reto') {
@@ -691,13 +710,17 @@ var sala = D.crearSala({
   alMensaje: function (j, m) {
     var esActivo = j.id === activo;
     if (m.t === 'ap') { if (esActivo && fase === 'apuntar') { apuntarA(m.a); tGolpeDesde = Math.max(tGolpeDesde, Date.now() - 30000); } }
+    else if (m.t === 'eco') {
+      sala.enviar(j.id, { t: 'eco', c: m.c });
+      if (isFinite(+m.r) && +m.r > 0) j.rtt = +m.r;
+    }
     else if (m.t === 'sw') {
       if (esActivo && fase === 'apuntar') {
-        escena.palo.angulo(m.e === 'atras' || m.e === 'adelante' ? +m.a : 0);
+        escena.palo.angulo(m.e === 'atras' || m.e === 'adelante' ? +m.a : 0, m.e === 'adelante' ? +m.w || 0 : 0);
         paloHudObj = m.e === 'atras' || m.e === 'adelante' ? +m.a || 0 : 0;
         hudSwing(m.e);
       }
-    } else if (m.t === 'golpe') { if (esActivo) recibirGolpe(m); }
+    } else if (m.t === 'golpe') { if (isFinite(+m.r) && +m.r > 0) j.rtt = +m.r; if (esActivo) recibirGolpe(m); }
     else if (m.t === 'empezar') { if (esActivo && fase === 'listo') iniciarRonda(); }
     else if (m.t === 'otra') {
       delete resultados[j.id];
@@ -723,7 +746,11 @@ if (D.param('fps', '') === '1') {
   var fpsEl = document.createElement('div');
   fpsEl.style.cssText = 'position:fixed;right:10px;top:10px;z-index:60;background:rgba(0,0,0,.6);color:#fff;font:600 13px/1.3 system-ui;padding:6px 10px;border-radius:8px;pointer-events:none';
   document.body.appendChild(fpsEl);
-  setInterval(function () { var r = escena.rendimiento(); fpsEl.textContent = r.fps + ' fps · resolución ' + r.resolucion + '× · suavizado ' + (r.suavizado ? 'sí' : 'no') + (r.gpu ? ' · ' + r.gpu.slice(0, 60) : ''); }, 1000);
+  setInterval(function () {
+    var r = escena.rendimiento(), j = activo ? sala.jugador(activo) : null;
+    fpsEl.textContent = r.fps + ' fps (peor cuadro ' + r.peor + ' ms) · resolución ' + r.resolucion + '× · suavizado ' + (r.suavizado ? 'sí' : 'no') +
+      (j && j.rtt ? ' · celular↔pantalla ' + Math.round(j.rtt) + ' ms (' + (j.via === 'directo' ? 'directo' : 'por relevo') + ')' : '') + (r.gpu ? ' · ' + r.gpu.slice(0, 50) : '');
+  }, 1000);
 }
 pintarRanking(D.$('#ranking'));
 refrescarFila();
@@ -756,4 +783,4 @@ document.addEventListener('fullscreenchange', function () { pc.classList.toggle(
 if (D.param('kiosk', '') !== '') pc.classList.add('oculto');
 
 // para probar: window.__golf da acceso al estado desde la consola
-window.__golf = { escena: escena, F: F, get ronda() { return ronda; }, get fase() { return fase; }, get segundoPlano() { return !!(trabajo && trabajoListo); }, golpe: function (w, a) { recibirGolpe({ w: w, a: a }); } };
+window.__golf = { escena: escena, F: F, sala: sala, get ronda() { return ronda; }, get fase() { return fase; }, get segundoPlano() { return !!(trabajo && trabajoListo); }, golpe: function (w, a) { recibirGolpe({ w: w, a: a }); } };

@@ -9,7 +9,7 @@
  * La bandera (y la valla) llevan la marca: logo, texto y color.
  */
 import * as THREE from '../comun/lib/three.module.min.js';
-import { R_BOLA, R_HOYO, PROF_HOYO, ANCHO_COLLAR, HZ_TRAZO } from './fisica.js?v=2';
+import { R_BOLA, R_HOYO, PROF_HOYO, ANCHO_COLLAR, HZ_TRAZO } from './fisica.js?v=3';
 
 export var EXAGERA = 1.8;
 var LUZ_EXAGERA = 7;
@@ -124,6 +124,7 @@ export function crearEscena(canvas, cfg) {
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: aa, powerPreference: 'high-performance' });
   // Resolución: como máximo 1× la pantalla (o lo que diga ?calidad) y baja sola si el equipo no da 45 fps
   var prMax = Math.min(window.devicePixelRatio || 1, cfg.pixel || 1), prMin = Math.min(prMax, cfg.pixelMin || 0.6), pr = prMax;
+  var ajustePermitido = true;
   renderer.setPixelRatio(pr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
@@ -271,6 +272,7 @@ export function crearEscena(canvas, cfg) {
   rastro.renderOrder = 2;
   scene.add(rastro);
   var rastros = [];
+  var matRastroViejo = new THREE.MeshBasicMaterial({ color: col('#FFFFFF'), transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
 
   var N_PUNTOS = 600;
   var puntosPos = new Float32Array(N_PUNTOS * 3), puntosAlfa = new Float32Array(N_PUNTOS);
@@ -399,6 +401,19 @@ export function crearEscena(canvas, cfg) {
 
   /* ---------------- API: cargar un green ---------------- */
   var compilado = false;
+  // sube a la tarjeta gráfica todas las texturas de una vez (en el lobby), para que ninguna
+  // se suba por primera vez justo cuando la cámara sigue la bola
+  function subirTexturas() {
+    var vistas = new Set();
+    scene.traverse(function (o) {
+      var mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      mats.forEach(function (m) {
+        ['map', 'alphaMap', 'emissiveMap', 'normalMap', 'roughnessMap'].forEach(function (k) { if (m[k] && m[k].isTexture) vistas.add(m[k]); });
+        if (m.uniforms) Object.keys(m.uniforms).forEach(function (k) { var v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture) vistas.add(v); });
+      });
+    });
+    vistas.forEach(function (t) { try { renderer.initTexture(t); } catch (e) {} });
+  }
   function cargarGreen(green) {
     G = green;
     var dv = datosVerde(green);
@@ -413,7 +428,7 @@ export function crearEscena(canvas, cfg) {
     U.uHoyo.value.set(G.hoyo.x, G.hoyo.z);
     var rang = (G.def.rayas !== undefined ? G.def.rayas : 25) * Math.PI / 180;
     U.uRayas.value.set(Math.cos(rang), Math.sin(rang));
-    if (!compilado) { compilado = true; try { renderer.compile(scene, camera); } catch (e) {} }
+    if (!compilado) { compilado = true; try { renderer.compile(scene, camera); subirTexturas(); } catch (e) {} }
     var hy = altura(G.hoyo.x, G.hoyo.z);
     hoyoGrupo.position.set(G.hoyo.x, hy, G.hoyo.z);
     // la bandera ondea hacia la derecha vista desde la salida (se lee la marca)
@@ -459,7 +474,9 @@ export function crearEscena(canvas, cfg) {
   }
 
   /* Cinta pegada al terreno: f(s) da (x, z) a lo largo de s ∈ [0, largo] */
-  function cinta(malla, f, largo, ancho, alzado, n) {
+  function alturaRapida(x, z) { return rejilla && leerRejilla(x, z) ? muestraR[2] : altura(x, z); }
+  function cinta(malla, f, largo, ancho, alzado, n, fAltura) {
+    fAltura = fAltura || altura;
     n = Math.max(2, n | 0);
     var geo = new THREE.BufferGeometry();
     var pos = new Float32Array((n + 1) * 2 * 3), uv = new Float32Array((n + 1) * 2 * 2), aS = new Float32Array((n + 1) * 2);
@@ -469,7 +486,7 @@ export function crearEscena(canvas, cfg) {
       var tx = p2[0] - p1[0], tz = p2[1] - p1[1], tl = Math.hypot(tx, tz) || 1, nx = -tz / tl * ancho / 2, nz = tx / tl * ancho / 2;
       for (var k = 0; k < 2; k++) {
         var sg = k ? 1 : -1, x = p[0] + nx * sg, z = p[1] + nz * sg, o = (i * 2 + k);
-        pos[o * 3] = x; pos[o * 3 + 1] = altura(x, z) + alzado; pos[o * 3 + 2] = z;
+        pos[o * 3] = x; pos[o * 3 + 1] = fAltura(x, z) + alzado; pos[o * 3 + 2] = z;
         uv[o * 2] = i / n; uv[o * 2 + 1] = k; aS[o] = s;
       }
       if (i < n) { var a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -568,15 +585,16 @@ export function crearEscena(canvas, cfg) {
     cinta(rastro, function (s) {
       var u = Math.min(n - 1, s * HZ_TRAZO), i = Math.floor(u), f = u - i, j = Math.min(n - 1, i + 1);
       return [lerp(sim.tx[i], sim.tx[j], f), lerp(sim.tz[i], sim.tz[j], f)];
-    }, largo, 0.014, 0.004, Math.min(600, n));
+    }, largo, 0.014, 0.004, Math.min(400, n), alturaRapida);
     rastro.geometry.setDrawRange(0, 0);
     rastro.visible = true;
-    rastro.userData.n = Math.min(600, n);
+    rastro.userData.n = Math.min(400, n);
   }
   function dejarRastro() {
     // el rastro del golpe anterior queda tenue para comparar con el siguiente
     if (!rastro.visible) return;
-    var m = new THREE.Mesh(rastro.geometry.clone(), new THREE.MeshBasicMaterial({ color: col('#FFFFFF'), transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }));
+    var m = new THREE.Mesh(rastro.geometry, matRastroViejo);
+    rastro.geometry = new THREE.BufferGeometry();
     m.renderOrder = 1;
     scene.add(m); rastros.push(m);
     if (rastros.length > 3) { var v = rastros.shift(); scene.remove(v); v.geometry.dispose(); }
@@ -637,7 +655,7 @@ export function crearEscena(canvas, cfg) {
       bola.rotateOnWorldAxis(ejeGiro, md / R_BOLA);
     }
     T.ultX = x; T.ultZ = z;
-    if (rastro.visible) rastro.geometry.setDrawRange(0, Math.min(rastro.userData.n, Math.floor(u)) * 6);
+    if (rastro.visible) rastro.geometry.setDrawRange(0, Math.min(rastro.userData.n, Math.floor(u * rastro.userData.n / Math.max(1, sim.tx.length - 1))) * 6);
     sombra();
   }
   function enMovimiento() { return !!(tiro && !tiro.fin); }
@@ -761,18 +779,27 @@ export function crearEscena(canvas, cfg) {
     renderer.render(scene, camera);
     medirFps(dtReal);
   }
-  var mf = { n: 0, t: 0, altos: 0, fps: 0 };
+  var mf = { n: 0, t: 0, altos: 0, fps: 0, peor: 0, peorAhora: 0 };
   function medirFps(dtReal) {
     mf.n++; mf.t += dtReal;
+    mf.peorAhora = Math.max(mf.peorAhora, dtReal);
     if (mf.t < 2) return;
-    mf.fps = mf.n / mf.t; mf.n = 0; mf.t = 0;
-    if (cfg.resolucionFija) return;
+    mf.fps = mf.n / mf.t; mf.n = 0; mf.t = 0; mf.peor = mf.peorAhora; mf.peorAhora = 0;
+    // la resolución solo se ajusta en momentos tranquilos (lobby, presentación): cambiarla da un tirón
+    if (cfg.resolucionFija || !ajustePermitido) { mf.altos = 0; return; }
     if (mf.fps < 45 && pr > prMin + 0.01) { pr = Math.max(prMin, pr - 0.15); aplicarResolucion(); mf.altos = 0; }
     else if (mf.fps > 58 && pr < prMax - 0.01) { if (++mf.altos >= 3) { mf.altos = 0; pr = Math.min(prMax, pr + 0.1); aplicarResolucion(); } }
     else mf.altos = 0;
   }
   function aplicarResolucion() { renderer.setPixelRatio(pr); tamano(ancho, alto); }
-  function tamano(w, h) {
+  function tamano(w, h, dens) {
+    if (dens) {
+      var k = prMax ? pr / prMax : 1;
+      prMax = dens * (cfg.pixel || 1);
+      prMin = Math.min(prMax, dens * (cfg.pixelMin || 0.6));
+      pr = cfg.resolucionFija ? prMax : Math.max(prMin, Math.min(prMax, prMax * k));
+      renderer.setPixelRatio(pr);
+    }
     ancho = w; alto = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -908,7 +935,8 @@ export function crearEscena(canvas, cfg) {
     altura: altura,
     estadoCamara: function () { return camModo; },
     precargar: function (g) { var dv = datosVerde(g); try { renderer.initTexture(dv.mascara); } catch (e) {} },
-    rendimiento: function () { return { fps: Math.round(mf.fps), resolucion: Math.round(pr * 100) / 100, gpu: gpu, suavizado: aa }; }
+    rendimiento: function () { return { fps: Math.round(mf.fps), peor: Math.round(mf.peor * 1000), resolucion: Math.round(pr * 100) / 100, gpu: gpu, suavizado: aa }; },
+    ajusteResolucion: function (si) { ajustePermitido = !!si; }
   };
 }
 
@@ -944,7 +972,7 @@ function crearPalo(color) {
   cuerpo.add(barra(0.011, 0.0145, inicioGrip, tope, gripMat));
   var bandaA = inicioGrip.clone().lerp(tope, 0.55), bandaB = inicioGrip.clone().lerp(tope, 0.75);
   cuerpo.add(barra(0.0135, 0.0142, bandaA, bandaB, bandaMat));
-  var theta = 0, thetaObj = 0, impacto = null, alpha = 1;
+  var theta = 0, thetaObj = 0, velObj = 0, impacto = null, alpha = 1;
   return {
     pivote: pivote,
     colocar: function (pBola, dir) {
@@ -960,10 +988,12 @@ function crearPalo(color) {
       var m = new THREE.Matrix4().makeBasis(new THREE.Vector3(-dz, 0, dx), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-dx, 0, -dz));
       marco.quaternion.setFromRotationMatrix(m);
     },
-    angulo: function (grados) { if (!impacto) thetaObj = Math.max(-40, Math.min(50, grados || 0)); },
+    // grados: ángulo del swing; vel: velocidad (°/s, negativa = bajando hacia la bola)
+    angulo: function (grados, vel) { if (!impacto) { thetaObj = Math.max(-40, Math.min(50, grados || 0)); velObj = vel || 0; } },
     // anima el palo hasta la bola a la velocidad medida y avisa en el impacto
     golpear: function (w, alImpacto) {
-      impacto = { w: Math.max(25, w), alImpacto: alImpacto, fase: 0, t: 0, fin: -Math.min(30, Math.max(8, theta * 0.8 + w * 0.06)) };
+      // el swing real ya ocurrió en el celular: el palo de la pantalla llega a la bola rápido (sin hacer esperar a la bola)
+      impacto = { w: Math.max(280, w * 2), wSigue: Math.max(60, w), alImpacto: alImpacto, fase: 0, t: 0, fin: -Math.min(30, Math.max(8, theta * 0.8 + w * 0.06)) };
     },
     ocultar: function () { pivote.visible = false; },
     colorGrip: function (c) { bandaMat.color.set(c); },
@@ -974,10 +1004,12 @@ function crearPalo(color) {
           theta -= paso;
           if (theta <= 0) { theta = 0; impacto.fase = 1; var cb = impacto.alImpacto; impacto.alImpacto = null; if (cb) cb(); }
         } else if (impacto.fase === 1) {
-          theta -= paso * 0.8;
+          theta -= impacto.wSigue * dt * 0.8;
           if (theta <= impacto.fin) { theta = impacto.fin; impacto.fase = 2; }
         }
       } else {
+        // entre mensajes de la red, si va bajando, sigue bajando a la misma velocidad (sin pasar la bola)
+        if (velObj < -15 && thetaObj > 0) thetaObj = Math.max(0, thetaObj + velObj * dt);
         theta += (thetaObj - theta) * Math.min(1, dt * 18);
       }
       cuerpo.rotation.x = -theta * Math.PI / 180;

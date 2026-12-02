@@ -16,8 +16,13 @@
  *   c.enviar(msg) · c.id
  *   estados: 'conectando' | 'conectado' | 'reconectando' | 'sin-sala' | 'error'
  *
+ * Vía directa: cuando ya hay conexión por el relevo, el celular y la pantalla intentan
+ * hablarse directo (WebRTC, sin pasar por el relevo): mucho menos retraso entre el
+ * movimiento del celular y la pantalla. Si no se logra, todo sigue por el relevo.
+ *
  * Parámetros de URL:  ?local=1   prueba en un solo navegador (BroadcastChannel)
  *                     ?broker=wss://…/mqtt   usar un relevo específico
+ *                     ?directo=0   no intentar la vía directa (en ?local=1 se prueba con ?directo=1)
  */
 (function (w) {
   'use strict';
@@ -29,6 +34,9 @@
   var RELEVO_FIJO = /^wss?:\/\//.test(qs.get('broker') || '') ? qs.get('broker') : '';
   var LATIDO = 2000;      // cada cuánto el celular avisa que sigue ahí
   var SIN_SENAL = 8000;   // sin noticias en este tiempo = desconectado
+  var PARAM_DIRECTO = qs.get('directo');
+  var DIRECTO = !!w.RTCPeerConnection && (LOCAL ? PARAM_DIRECTO === '1' : PARAM_DIRECTO !== '0');
+  var ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }];
 
   function ahora() { return Date.now(); }
   function azar(n) {
@@ -61,6 +69,19 @@
   }
 
   D.modoLocal = LOCAL;
+  D.viaDirecta = DIRECTO;
+
+  // espera a que el navegador junte sus rutas posibles (o se rinde a los ms indicados)
+  function esperarRutas(pc, ms) {
+    return new Promise(function (listo) {
+      if (pc.iceGatheringState === 'complete') { listo(); return; }
+      var t = setTimeout(listo, ms);
+      pc.addEventListener('icegatheringstatechange', function () {
+        if (pc.iceGatheringState === 'complete') { clearTimeout(t); listo(); }
+      });
+    });
+  }
+  function leer(txt) { try { return JSON.parse(txt); } catch (e) { return null; } }
 
   /* ============================ PANTALLA ============================ */
   D.crearSala = function (o) {
@@ -77,12 +98,53 @@
       estado('ok');
       if (!yaListo) { yaListo = true; if (o.alListo) o.alListo(api.codigo); }
     }
+    // a cada jugador se le escribe por la vía directa si está abierta; si no, por el relevo
+    function enviarA(j, x) {
+      var r = j._rtc;
+      if (r && r.dc && r.dc.readyState === 'open') { try { r.dc.send(JSON.stringify(x)); return; } catch (e) {} }
+      if (j._relevo) j._relevo(x);
+    }
+    function cerrarDirecto(j) {
+      var r = j._rtc; j._rtc = null; j.via = 'relevo';
+      if (!r) return;
+      try { if (r.dc) r.dc.close(); } catch (e) {}
+      try { r.pc.close(); } catch (e) {}
+    }
+    function aceptarDirecto(j, oferta) {
+      if (!DIRECTO) { if (j._relevo) j._relevo({ t: 'rtc', no: 1 }); return; }
+      cerrarDirecto(j);
+      var pc;
+      try { pc = new RTCPeerConnection({ iceServers: ICE }); } catch (e) { if (j._relevo) j._relevo({ t: 'rtc', no: 1 }); return; }
+      var r = j._rtc = { pc: pc, dc: null };
+      pc.ondatachannel = function (ev) {
+        var dc = ev.channel;
+        if (j._rtc !== r) { try { dc.close(); } catch (e) {} return; }
+        r.dc = dc;
+        var abrir = function () { if (j._rtc === r) j.via = 'directo'; };
+        dc.onopen = abrir;
+        if (dc.readyState === 'open') abrir();
+        dc.onclose = function () { if (j._rtc === r) cerrarDirecto(j); };
+        dc.onmessage = function (e) { var m = leer(e.data); if (m && j._rtc === r) recibir(j.id, m); };
+      };
+      pc.onconnectionstatechange = function () {
+        if (j._rtc === r && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) cerrarDirecto(j);
+      };
+      pc.setRemoteDescription({ type: 'offer', sdp: String(oferta) })
+        .then(function () { return pc.createAnswer(); })
+        .then(function (a) { return pc.setLocalDescription(a); })
+        .then(function () { return esperarRutas(pc, 2500); })
+        .then(function () { if (j._rtc === r && j._relevo) j._relevo({ t: 'rtc', a: pc.localDescription.sdp }); })
+        .catch(function () { if (j._rtc === r) cerrarDirecto(j); });
+    }
     function registrar(id, nombre, enviarFn, sesion) {
       var j = lista[id];
       var reconexion = !!j;
-      if (!j) j = lista[id] = { id: id, nombre: '', orden: ++orden, conectado: false };
+      if (!j) j = lista[id] = { id: id, nombre: '', orden: ++orden, conectado: false, via: 'relevo' };
       j.nombre = (D.limpiarNombre ? D.limpiarNombre(nombre) : String(nombre || '').slice(0, 14)) || j.nombre || 'Jugador';
-      j._enviar = enviarFn;
+      // si el celular volvió con otra sesión (recargó o se reconectó), la vía directa vieja ya no sirve
+      if (reconexion && sesion && j.sesion && sesion !== j.sesion) cerrarDirecto(j);
+      j._relevo = enviarFn;
+      j._enviar = function (x) { enviarA(j, x); };
       j.sesion = sesion || null;
       j.conectado = true;
       j.ultimo = ahora();
@@ -92,7 +154,8 @@
       var j = lista[id];
       if (!j || !j.conectado) return;
       j.conectado = false;
-      j._enviar = null;
+      j._enviar = null; j._relevo = null;
+      cerrarDirecto(j);
       if (o.alSalir) o.alSalir(j);
     }
     function recibir(id, m) {
@@ -105,6 +168,7 @@
       }
       j.ultimo = ahora();
       if (m.t === 'ping') { if (j._enviar) j._enviar({ t: 'pong' }); return; }
+      if (m.t === 'rtc') { if (m.o && j.conectado) aceptarDirecto(j, m.o); return; }
       if (!j.conectado) return;
       if (o.alMensaje) o.alMensaje(j, m);
     }
@@ -145,6 +209,7 @@
       if (LOCAL) u.searchParams.set('local', '1');
       else if (RELEVO_FIJO) u.searchParams.set('broker', RELEVO_FIJO);
       else if (api.relevo) u.searchParams.set('b', String(api.relevo));
+      if (PARAM_DIRECTO === '0' || PARAM_DIRECTO === '1') u.searchParams.set('directo', PARAM_DIRECTO);
       return u.toString();
     };
 
@@ -230,10 +295,51 @@
       ultimo = ahora();
       if (!api.conectado) estado('conectado');
       if (!m || typeof m !== 'object' || m.t === 'pong') return;
+      if (m.t === 'rtc') { respuestaDirecta(m); return; }
       if (o.alMensaje) o.alMensaje(m);
     }
     function saludar() { if (enviarFn) { holaEn = ahora(); enviarFn({ t: 'hola', id: id, nombre: nombre, s: sesion }); } }
-    api.enviar = function (m) { if (enviarFn) enviarFn(m); };
+
+    // --- vía directa (el celular la propone; la pantalla contesta por el relevo) ---
+    var pc = null, dc = null, intentosDirecto = 0, ultimoIntento = 0, sinDirecto = !DIRECTO;
+    function directoAbierto() { return !!(dc && dc.readyState === 'open'); }
+    function cerrarDirecto() {
+      var p = pc, d = dc; pc = dc = null; api.via = 'relevo';
+      try { if (d) d.close(); } catch (e) {}
+      try { if (p) p.close(); } catch (e) {}
+    }
+    function proponerDirecto() {
+      if (sinDirecto || pc || cerrado || !enviarFn || intentosDirecto >= 3 || ahora() - ultimoIntento < 15000) return;
+      intentosDirecto++; ultimoIntento = ahora();
+      var esta;
+      try { esta = pc = new RTCPeerConnection({ iceServers: ICE }); } catch (e) { sinDirecto = true; return; }
+      var canalD = dc = esta.createDataChannel('dsrd', { ordered: true });
+      canalD.onopen = function () { if (pc === esta) api.via = 'directo'; };
+      canalD.onclose = function () { if (pc === esta) cerrarDirecto(); };
+      canalD.onmessage = function (e) { var m = leer(e.data); if (m && pc === esta) llegada(m); };
+      esta.onconnectionstatechange = function () {
+        if (pc === esta && (esta.connectionState === 'failed' || esta.connectionState === 'closed')) cerrarDirecto();
+      };
+      esta.createOffer()
+        .then(function (of) { return esta.setLocalDescription(of); })
+        .then(function () { return esperarRutas(esta, 2500); })
+        .then(function () { if (pc === esta && enviarFn) enviarFn({ t: 'rtc', o: esta.localDescription.sdp }); })
+        .catch(function () { if (pc === esta) cerrarDirecto(); });
+      // si en 12 s no se abrió, se sigue por el relevo
+      setTimeout(function () { if (pc === esta && !directoAbierto()) cerrarDirecto(); }, 12000);
+    }
+    function respuestaDirecta(m) {
+      if (m.no) { sinDirecto = true; cerrarDirecto(); return; }
+      if (m.a && pc && pc.signalingState === 'have-local-offer') {
+        var esta = pc;
+        esta.setRemoteDescription({ type: 'answer', sdp: String(m.a) }).catch(function () { if (pc === esta) cerrarDirecto(); });
+      }
+    }
+    api.via = 'relevo';
+    api.enviar = function (m) {
+      if (directoAbierto()) { try { dc.send(JSON.stringify(m)); return; } catch (e) {} }
+      if (enviarFn) enviarFn(m);
+    };
 
     if (LOCAL) {
       var bc = new BroadcastChannel(base);
@@ -306,14 +412,16 @@
 
     // Latido: confirma que la pantalla sigue ahí; si no contesta, vuelve a saludar
     setInterval(function () {
-      if (cerrado || !enviarFn) return;
+      if (cerrado || (!enviarFn && !directoAbierto())) return;
       var t = ahora();
       if (!ultimo || t - ultimo > SIN_SENAL) {
         if (holaEn && t - holaEn > 5000) estado(ultimo ? 'reconectando' : 'sin-sala');
-        if (t - holaEn > 3000) saludar();
+        if (enviarFn && t - holaEn > 3000) saludar();
         return;
       }
-      enviarFn({ t: 'ping' });
+      api.enviar({ t: 'ping' });
+      // con la pantalla respondiendo, se intenta la vía directa (si aún no hay)
+      if (!pc) proponerDirecto();
     }, LATIDO);
     return api;
   };
