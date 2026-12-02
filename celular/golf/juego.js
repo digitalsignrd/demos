@@ -18,10 +18,10 @@
  *   fps=1            muestra los cuadros por segundo y la resolución (para diagnosticar)
  *   kiosk=1          oculta el botón de pantalla completa
  */
-import * as F from './fisica.js';
-import { GREENS } from './greens.js';
-import { crearEscena } from './escena.js';
-import { crearMapa } from './mapa.js';
+import * as F from './fisica.js?v=2';
+import { GREENS } from './greens.js?v=2';
+import { crearEscena } from './escena.js?v=2';
+import { crearMapa } from './mapa.js?v=2';
 
 var D = window.DSRD;
 

@@ -9,7 +9,7 @@
  * La bandera (y la valla) llevan la marca: logo, texto y color.
  */
 import * as THREE from '../comun/lib/three.module.min.js';
-import { R_BOLA, R_HOYO, PROF_HOYO, ANCHO_COLLAR, HZ_TRAZO } from './fisica.js';
+import { R_BOLA, R_HOYO, PROF_HOYO, ANCHO_COLLAR, HZ_TRAZO } from './fisica.js?v=2';
 
 export var EXAGERA = 1.8;
 var LUZ_EXAGERA = 7;
