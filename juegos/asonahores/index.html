@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){try{var c="";if(c&&localStorage.getItem('demo_asonahores')!=='1'&&location.search.indexOf('kiosk')<0){location.replace('../../asonahores/');}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Trivia DATE · Descubre RD – ASONAHORES</title>
+<style>
+:root{--navy:#0B2647;--navy2:#123a66;--teal:#1EC8C3;--gold:#F5B841;--w:#fff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--w);background:var(--navy)}
+body{background:radial-gradient(120% 70% at 80% 0%,#1b4f86 0%,var(--navy) 55%,#071a33 100%)}
+.olas{position:fixed;left:0;right:0;bottom:0;height:28vh;pointer-events:none;opacity:.35}
+.pant{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:6vh 7vw;text-align:center}
+.pant.on{display:flex}
+.logo{width:min(62vw,520px);margin-bottom:3vh}
+.chip{display:inline-block;border:2px solid var(--teal);color:var(--teal);border-radius:99px;padding:.6vh 3vw;font-weight:700;letter-spacing:.15em;font-size:min(3vw,1.9vh)}
+h1{font-size:min(10vw,6.2vh);line-height:1.05;margin:3vh 0 2vh;font-weight:800}
+h1 b{color:var(--teal)}
+.sub{font-size:min(4.2vw,2.6vh);opacity:.85;max-width:80vw;line-height:1.35}
+.btn{margin-top:auto;background:var(--teal);color:var(--navy);border:0;border-radius:2vh;font-weight:800;font-size:min(6vw,3.6vh);padding:2.4vh 10vw;box-shadow:0 1vh 3vh rgba(30,200,195,.35);animation:lat 1.6s infinite}
+@keyframes lat{50%{transform:scale(1.05)}}
+.foto{width:100%;max-width:640px;flex:1;margin:3vh 0;border-radius:2.4vh;background:linear-gradient(160deg,#25c6d9,#0e6fa8 55%,#0b2647);position:relative;overflow:hidden;min-height:20vh}
+.foto svg{position:absolute;inset:0;width:100%;height:100%}
+form{width:100%;max-width:640px;display:flex;flex-direction:column;gap:2vh;margin-top:3vh}
+input{width:100%;font-size:min(5vw,3vh);padding:2vh 2.4vh;border-radius:1.6vh;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;outline:none}
+input:focus{border-color:var(--teal)}
+input::placeholder{color:rgba(255,255,255,.55)}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:min(4vw,2.4vh)}
+.barra{width:100%;height:1.2vh;background:rgba(255,255,255,.15);border-radius:99px;margin:2vh 0 3vh;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--teal);width:100%;transition:width .2s linear}
+.barra i.poco{background:#ff6b5b}
+.preg{font-size:min(7vw,4.2vh);font-weight:800;line-height:1.2;margin:2vh 0 4vh;min-height:16vh;display:flex;align-items:center;justify-content:center}
+.ops{width:100%;max-width:700px;display:flex;flex-direction:column;gap:2vh}
+.op{display:flex;align-items:center;gap:2vh;text-align:left;background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.18);color:#fff;border-radius:2vh;padding:2.4vh 2.4vh;font-size:min(5vw,2.9vh);font-weight:600}
+.op span{flex:none;width:5vh;height:5vh;border-radius:50%;background:var(--teal);color:var(--navy);display:grid;place-items:center;font-weight:800}
+.op.ok{background:#1aa86f;border-color:#1aa86f}
+.op.mal{background:#d9473a;border-color:#d9473a}
+.dato{margin-top:3vh;font-size:min(4vw,2.3vh);opacity:.9;min-height:6vh;max-width:700px}
+.pts{font-size:min(20vw,13vh);font-weight:900;color:var(--teal);line-height:1}
+.estrellas{font-size:min(12vw,7vh);letter-spacing:1vw;margin:2vh 0}
+.rank{width:100%;max-width:600px;margin-top:3vh;text-align:left;background:rgba(255,255,255,.07);border-radius:2vh;padding:2vh 3vh}
+.rank h3{font-size:min(4vw,2.4vh);color:var(--gold);margin-bottom:1vh;letter-spacing:.1em}
+.rank li{list-style:none;display:flex;justify-content:space-between;padding:.8vh 0;font-size:min(4.2vw,2.5vh);border-bottom:1px solid rgba(255,255,255,.08)}
+.rank li.yo{color:var(--teal);font-weight:800}
+.pie{margin-top:2vh;font-size:min(3vw,1.7vh);opacity:.6}
+</style>
+</head>
+<body>
+<svg class="olas" viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0 120 C200 60 350 200 520 140 S820 60 1000 130 V300 H0Z" fill="#1EC8C3" opacity=".5"/><path d="M0 190 C180 140 380 250 560 200 S850 150 1000 210 V300 H0Z" fill="#1EC8C3"/></svg>
+
+<section class="pant on" id="p-inicio">
+  <img class="logo" src="https://asonahores.com/wp-content/uploads/2024/07/logo.png" alt="ASONAHORES">
+  <div class="chip">DATE · DOMINICAN ANNUAL TOURISM EXCHANGE</div>
+  <h1>¿Cuánto sabes del <b>destino RD</b>?</h1>
+  <p class="sub">5 preguntas sobre turismo dominicano. Mientras más rápido respondas, más puntos.</p>
+  <div class="foto"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+    <circle cx="300" cy="80" r="38" fill="#F5B841" opacity=".9"/>
+    <path d="M0 210 C80 190 160 225 240 205 S360 185 400 200 V300 H0Z" fill="#0b2647" opacity=".55"/>
+    <path d="M0 235 C90 220 180 250 260 232 S360 220 400 230 V300 H0Z" fill="#f3e2b8"/>
+    <g stroke="#0b2647" stroke-width="5" fill="none" stroke-linecap="round"><path d="M95 236 C100 190 108 160 125 120"/></g>
+    <g fill="#0b2647"><path d="M125 120 c-30 -6 -52 6 -62 22 c22 -10 40 -10 62 -22z"/><path d="M125 120 c26 -14 50 -10 64 4 c-24 -4 -42 -2 -64 -4z"/><path d="M125 120 c-14 -24 -10 -44 2 -56 c0 20 0 36 -2 56z"/><path d="M125 120 c10 -22 30 -32 48 -30 c-18 8 -30 16 -48 30z"/><path d="M125 120 c-24 4 -40 20 -44 38 c14 -16 28 -26 44 -38z"/></g>
+  </svg></div>
+  <button class="btn" onclick="ir('p-reg')">TOCA PARA JUGAR</button>
+  <div class="pie">Demo · Digital Sign RD</div>
+</section>
+
+<section class="pant" id="p-reg">
+  <img class="logo" style="width:min(44vw,360px)" src="https://asonahores.com/wp-content/uploads/2024/07/logo.png" alt="ASONAHORES">
+  <h1 style="font-size:min(8vw,4.8vh)">Regístrate y <b>juega</b></h1>
+  <p class="sub">Tus datos quedan en el registro del stand.</p>
+  <form onsubmit="event.preventDefault();empezar()">
+    <input id="f-nom" placeholder="Nombre" required autocomplete="off">
+    <input id="f-emp" placeholder="Hotel / empresa" autocomplete="off">
+    <input id="f-cor" type="email" placeholder="Correo (opcional)" autocomplete="off">
+    <button class="btn" style="margin-top:2vh;animation:none">EMPEZAR</button>
+  </form>
+</section>
+
+<section class="pant" id="p-juego">
+  <div class="top"><span id="j-n">Pregunta 1/5</span><span id="j-p">0 pts</span></div>
+  <div class="barra"><i id="j-t"></i></div>
+  <div class="preg" id="j-q"></div>
+  <div class="ops" id="j-o"></div>
+  <div class="dato" id="j-d"></div>
+</section>
+
+<section class="pant" id="p-fin">
+  <img class="logo" style="width:min(44vw,360px)" src="https://asonahores.com/wp-content/uploads/2024/07/logo.png" alt="ASONAHORES">
+  <div class="sub" id="r-nom"></div>
+  <div class="estrellas" id="r-e"></div>
+  <div class="pts" id="r-p">0</div>
+  <div class="sub">puntos · <span id="r-c"></span></div>
+  <div class="rank"><h3>RANKING DE HOY</h3><ul id="r-r"></ul></div>
+  <button class="btn" onclick="ir('p-inicio')">JUGAR DE NUEVO</button>
+</section>
+
+<script>
+const BANCO=[
+ {q:'¿Qué significa DATE?',o:['Dominican Annual Tourism Exchange','Dominican Agency of Travel Events','Destination And Tourism Expo','Dominican Airlines & Travel Expo'],c:0,d:'Es la principal feria de comercialización turística del país, organizada por ASONAHORES.'},
+ {q:'¿Dónde se celebró el DATE 2026?',o:['Santo Domingo','Puerto Plata','Barceló Bávaro Convention Center, Punta Cana','La Romana'],c:2,d:'Del 22 al 24 de abril de 2026, en Punta Cana.'},
+ {q:'¿Cuál es la montaña más alta del Caribe?',o:['Loma Isabel de Torres','Pico Duarte','Pico Turquino','Loma El Mogote'],c:1,d:'El Pico Duarte, en la Cordillera Central, supera los 3,000 metros.'},
+ {q:'¿Dónde llegan las ballenas jorobadas de enero a marzo?',o:['Bahía de Samaná','Bahía de Ocoa','Bahía de Las Águilas','Bahía de Manzanillo'],c:0,d:'Miles de ballenas jorobadas llegan cada invierno a aparearse y parir.'},
+ {q:'¿Qué ciudad tiene la primera catedral de América?',o:['Santiago','La Vega','Santo Domingo','San Pedro de Macorís'],c:2,d:'La Catedral Primada de América está en la Ciudad Colonial.'},
+ {q:'¿Qué ritmo dominicano es Patrimonio Cultural Inmaterial de la UNESCO?',o:['La bachata','El merengue','El son','La salsa'],c:1,d:'El merengue fue inscrito por la UNESCO en 2016 (la bachata en 2019).'},
+ {q:'¿Cuál es el punto más bajo del Caribe?',o:['Laguna de Oviedo','Lago Enriquillo','Laguna Gri Gri','Salinas de Baní'],c:1,d:'El Lago Enriquillo está por debajo del nivel del mar y tiene cocodrilos americanos.'},
+ {q:'¿Cuántos visitantes recibió RD en 2024?',o:['Unos 5 millones','Unos 8 millones','Más de 11 millones','Unos 15 millones'],c:2,d:'Un récord histórico para el turismo dominicano.'},
+ {q:'¿Qué isla del Parque Nacional del Este es famosa por su piscina natural?',o:['Isla Catalina','Cayo Levantado','Isla Saona','Isla Beata'],c:2,d:'Isla Saona es una de las excursiones más visitadas del país.'},
+ {q:'¿En qué año la Ciudad Colonial fue declarada Patrimonio de la Humanidad?',o:['1975','1990','2002','2010'],c:1,d:'La UNESCO la reconoció en 1990.'}
+];
+const N=5,T=20;let q=[],i=0,pts=0,ok=0,t0=0,tim=null,yo=null,inact=null;
+const $=id=>document.getElementById(id);
+function ir(id){document.querySelectorAll('.pant').forEach(p=>p.classList.toggle('on',p.id===id));clearTimeout(inact);if(id==='p-reg'){['f-nom','f-emp','f-cor'].forEach(x=>$(x).value='');setTimeout(()=>$('f-nom').focus(),200);inact=setTimeout(()=>ir('p-inicio'),60000)}}
+function empezar(){yo={n:$('f-nom').value.trim()||'Jugador',e:$('f-emp').value.trim(),c:$('f-cor').value.trim()};q=BANCO.slice().sort(()=>Math.random()-.5).slice(0,N);i=0;pts=0;ok=0;ir('p-juego');pregunta()}
+function pregunta(){const p=q[i];$('j-n').textContent='Pregunta '+(i+1)+'/'+N;$('j-p').textContent=pts+' pts';$('j-q').textContent=p.q;$('j-d').textContent='';
+ const ord=p.o.map((t,k)=>({t,k})).sort(()=>Math.random()-.5);$('j-o').innerHTML='';
+ ord.forEach((x,n)=>{const b=document.createElement('button');b.className='op';b.innerHTML='<span>'+'ABCD'[n]+'</span>'+x.t;b.onclick=()=>resp(x.k,b);b.dataset.k=x.k;$('j-o').appendChild(b)});
+ t0=Date.now();clearInterval(tim);tim=setInterval(()=>{const r=Math.max(0,T-(Date.now()-t0)/1000);$('j-t').style.width=(r/T*100)+'%';$('j-t').classList.toggle('poco',r<6);if(r<=0)resp(-1,null)},100)}
+function resp(k,b){clearInterval(tim);const p=q[i];const r=Math.max(0,T-(Date.now()-t0)/1000);
+ document.querySelectorAll('.op').forEach(x=>{x.onclick=null;if(+x.dataset.k===p.c)x.classList.add('ok')});
+ if(k===p.c){ok++;pts+=100+Math.round(r*10)}else if(b)b.classList.add('mal');
+ $('j-p').textContent=pts+' pts';$('j-d').textContent=p.d;
+ setTimeout(()=>{i++;i<N?pregunta():fin()},2600)}
+function fin(){const k='aso_rank_'+new Date().toISOString().slice(0,10);let R=[];try{R=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}
+ const me={n:yo.n,e:yo.e,p:pts,t:Date.now()};R.push(me);R.sort((a,b)=>b.p-a.p);try{localStorage.setItem(k,JSON.stringify(R.slice(0,50)));const L=JSON.parse(localStorage.getItem('aso_registros')||'[]');L.push({...yo,p:pts,f:new Date().toISOString()});localStorage.setItem('aso_registros',JSON.stringify(L))}catch(e){}
+ $('r-nom').textContent='¡Bien jugado, '+yo.n.split(' ')[0]+'!';const est=ok>=5?5:ok;$('r-e').textContent='★'.repeat(est)+'☆'.repeat(5-est);$('r-p').textContent=pts;$('r-c').textContent=ok+' de '+N+' correctas';
+ $('r-r').innerHTML=R.slice(0,5).map((x,n)=>'<li class="'+(x===me?'yo':'')+'"><span>'+(n+1)+'. '+x.n.replace(/[<>&]/g,'')+(x.e?' · '+x.e.replace(/[<>&]/g,''):'')+'</span><b>'+x.p+'</b></li>').join('');
+ ir('p-fin');inact=setTimeout(()=>ir('p-inicio'),25000)}
+</script>
+</body>
+</html>

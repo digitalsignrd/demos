@@ -38,5 +38,15 @@
     "clave": "CRUZAYALA",
     "color": "#1E4D82",
     "fecha": "2026-11"
+  },
+  {
+    "slug": "asonahores",
+    "cliente": "ASONAHORES",
+    "titulo": "Trivia DATE · Descubre RD",
+    "evento": "DATE · Dominican Annual Tourism Exchange",
+    "descripcion": "Trivia de turismo dominicano para el stand: registro del visitante (nombre, hotel o empresa, correo), 5 preguntas al azar con 20 segundos cada una, puntos por rapidez, dato curioso en cada respuesta y ranking del día.",
+    "clave": "",
+    "color": "#1EC8C3",
+    "fecha": "2026-12"
   }
 ]
