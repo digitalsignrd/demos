@@ -1,5 +1,15 @@
 [
   {
+    "slug": "range-rover-sport",
+    "cliente": "Range Rover · Autobritánica",
+    "titulo": "Maneja el Range Rover Sport",
+    "evento": "Activación Autobritánica",
+    "descripcion": "Carrera con cámara detrás del Range Rover Sport: el celular del visitante es el guía (escanea el QR de la pantalla). Curvas, monedas, turbo, tráfico, ranking del día y presentación del modelo al final.",
+    "clave": "",
+    "color": "#A3161F",
+    "fecha": "2026-12"
+  },
+  {
     "slug": "jmc-autos-corripio",
     "cliente": "JMC · Autos Corripio",
     "titulo": "Maneja la nueva Grand Avenue",
