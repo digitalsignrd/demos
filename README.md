@@ -8,7 +8,7 @@ Sitio estático publicado en GitHub Pages en **https://demo.digitalsignrd.com**.
 - `demos.json` — lista de demos (cliente, título, clave de acceso, etc.)
 - `_src/` — plantillas del visor y la portada
 - `build.py` — genera todo lo anterior
-- `celular/` — prototipos de juegos con el celular como control (no los genera `build.py`): `guia/` (carrera con el celular de guía) y `sopa/` (sopa de letras en vivo). La conexión pantalla ⇄ celular está en `celular/comun/conexion.js`
+- `celular/` — prototipos de juegos con el celular como control (no los genera `build.py`): `guia/` (carrera con el celular de guía), `sopa/` (sopa de letras en vivo) y `golf/` (Putt perfecto: el celular es el putter). La conexión pantalla ⇄ celular está en `celular/comun/conexion.js`; three.js (3D) está en `celular/comun/lib/`
 
 ## Agregar un juego nuevo
 1. Copiar el HTML del juego (versión demo) en `juegos/<slug>/index.html`

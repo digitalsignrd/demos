@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0E3B2E">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%230E3B2E%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<title>Tu putter · Digital Sign RD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@500;600;700&family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css?v=2">
+<style>
+:root{--marca:#17375E;--marca-txt:#fff;--pino:#0E3B2E;--pino-2:#0A2C22;--pino-3:#14503E;--linea:#2A5E4D;--tiza:#F7FAF8;--niebla:#A9C2B7;--listo:#7BE495;--rojo:#E2434F}
+html,body{background:var(--pino);color:var(--tiza);font-family:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+.serif{font-family:'Libre Caslon Display',Georgia,'Times New Roman',serif;font-weight:400}
+.movil{gap:14px}
+.movil h1{font-family:'Libre Caslon Display',Georgia,serif;font-weight:400;font-size:clamp(40px,12vw,58px);line-height:.95;letter-spacing:-.01em}
+.movil p{color:var(--niebla)}
+.marca{font-size:15px;color:var(--niebla);display:flex;align-items:center;gap:8px;justify-content:center}
+.marca i{width:10px;height:10px;border-radius:2px;background:var(--marca);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.btn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;letter-spacing:.02em;background:var(--tiza);color:var(--pino);border-radius:14px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.btn.grande{font-size:28px;padding:20px 28px;border-radius:16px}
+.campo{background:var(--pino-2);border-color:var(--linea);color:var(--tiza);border-radius:14px;font-family:'Barlow',sans-serif}
+.campo:focus{border-color:var(--tiza)}
+form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.num{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(80px,26vmin,150px);line-height:.85}
+.nota{font-size:15px;color:var(--niebla);line-height:1.4;max-width:340px}
+.nota b{color:var(--tiza)}
+
+/* Dibujo del agarre (en espera y en el turno) */
+.demo{width:120px;height:170px;position:relative;margin:6px auto 2px}
+.demo .cel{position:absolute;left:50%;top:6px;width:44px;height:84px;margin-left:-22px;border-radius:9px;border:4px solid var(--tiza);transform-origin:50% -36px;animation:pend 2.2s ease-in-out infinite}
+.demo .cel::after{content:'';position:absolute;left:6px;right:6px;top:8px;bottom:8px;border-radius:3px;background:var(--marca)}
+.demo .bola{position:absolute;left:50%;bottom:12px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.demo .piso{position:absolute;left:8px;right:8px;bottom:8px;height:3px;border-radius:2px;background:var(--linea)}
+@keyframes pend{0%,100%{transform:rotate(0)}30%{transform:rotate(24deg)}62%{transform:rotate(-20deg)}80%{transform:rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.demo .cel{animation:none}}
+
+/* ===== Jugando ===== */
+#jugar{justify-content:flex-start;gap:12px;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.cab{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cab .h{font-family:'Libre Caslon Display',Georgia,serif;font-size:26px;line-height:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cab .d{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;color:var(--niebla);text-align:right;white-space:nowrap}
+.cab .d b{color:var(--tiza);font-size:24px}
+
+/* Apuntar */
+.apuntar{width:100%;background:var(--pino-2);border:1px solid var(--linea);border-radius:18px;padding:10px 10px 12px}
+.apuntar .fila{display:flex;align-items:center;gap:8px}
+.apuntar button{flex:none;width:58px;height:58px;border:0;border-radius:14px;background:var(--pino-3);color:var(--tiza);font-size:26px;font-weight:700;touch-action:none}
+.apuntar button:active,.apuntar button.on{background:var(--tiza);color:var(--pino)}
+.pista{flex:1;height:58px;border-radius:14px;background:repeating-linear-gradient(90deg,transparent 0 13px,rgba(255,255,255,.07) 13px 14px),var(--pino-3);position:relative;overflow:hidden;touch-action:none}
+.pista::before{content:'';position:absolute;left:50%;top:8px;bottom:8px;width:2px;margin-left:-1px;background:rgba(255,255,255,.35)}
+.pista i{position:absolute;top:9px;bottom:9px;width:10px;margin-left:-5px;border-radius:5px;background:var(--tiza);left:50%;box-shadow:0 0 14px rgba(255,255,255,.4)}
+.apuntar .txt{margin-top:8px;font-size:17px;font-weight:600;color:var(--tiza)}
+.apuntar .txt span{color:var(--niebla);font-weight:500}
+
+/* El grip: la pantalla del celular es el mango del putter */
+.grip{flex:1;width:min(72vw,300px);min-height:200px;border-radius:30px;position:relative;overflow:hidden;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 3px,transparent 3px 9px),repeating-linear-gradient(45deg,rgba(0,0,0,.12) 0 3px,transparent 3px 9px),#123128;
+  box-shadow:inset 0 0 0 2px var(--linea);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 16px;transition:box-shadow .2s}
+.grip .banda{position:absolute;left:0;right:0;top:0;height:16%;background:var(--marca);display:flex;align-items:center;justify-content:center;color:var(--marca-txt);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;padding:0 10px;overflow:hidden;white-space:nowrap}
+.grip .banda img{max-height:70%;max-width:80%;object-fit:contain}
+.grip .est{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(30px,9.5vw,42px);line-height:1;margin-top:12%}
+.grip .sub{font-size:16px;color:var(--niebla);line-height:1.35;max-width:240px}
+.grip .pend{width:110px;height:72px;position:relative}
+.grip .pend svg{width:100%;height:100%;overflow:visible}
+.grip.listo{box-shadow:inset 0 0 0 3px var(--listo),0 0 40px rgba(123,228,149,.25)}
+.grip.listo .est{color:var(--listo)}
+.grip.moviendo .est{color:#fff}
+.grip.golpe{box-shadow:inset 0 0 0 3px #fff}
+.grip.espera .est{color:var(--tiza)}
+.grip.dedo{touch-action:none}
+.grip .flecha{display:none;font-size:15px;color:var(--niebla)}
+.grip.dedo .flecha{display:block}
+.pie{display:flex;gap:10px;justify-content:center;width:100%}
+.pie button{background:transparent;border:1px solid var(--linea);color:var(--niebla);border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600}
+.res{position:fixed;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));background:var(--tiza);color:var(--pino);border-radius:18px;padding:14px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:30}
+.res b{display:block;font-family:'Libre Caslon Display',Georgia,serif;font-weight:400;font-size:28px;line-height:1.1}
+.res span{font-size:16px;color:#3E5F53}
+
+/* Final */
+.tarjeta{width:100%;max-width:380px;background:var(--tiza);color:var(--pino);border-radius:16px;padding:12px 12px 10px;text-align:center}
+.tarjeta table{width:100%;border-collapse:collapse;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:20px}
+.tarjeta th{font-weight:600;font-size:14px;color:#5B7A6E;padding:2px 0}
+.tarjeta td{padding:4px 0;border-top:1px solid #D5E1DA}
+.tarjeta td i{display:inline-grid;place-items:center;width:30px;height:30px;font-style:normal}
+.tarjeta td i.bajo{border:2px solid var(--rojo);border-radius:50%;color:var(--rojo)}
+.tarjeta td i.sobre{border:2px solid var(--pino)}
+.tarjeta td i.doble{border:2px solid var(--pino);box-shadow:0 0 0 2px var(--tiza),0 0 0 4px var(--pino)}
+.total{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:64px;line-height:1}
+.total small{font-size:24px;color:var(--niebla);font-weight:600;margin-left:6px}
+#finPos{font-family:'Libre Caslon Display',Georgia,serif;font-size:26px;color:var(--tiza)}
+</style>
+</head>
+<body>
+<div id="red" class="oculto"></div>
+
+<section id="entrada" class="movil">
+  <div class="marca"><i></i><span class="lblMarca"></span></div>
+  <h1>Putt<br>perfecto</h1>
+  <p id="entradaTxt">Tu celular va a ser el putter. La bola está en la pantalla.</p>
+  <form id="formEntrada" autocomplete="off">
+    <input id="nombre" class="campo" maxlength="14" placeholder="Tu nombre" enterkeyhint="go" required>
+    <button class="btn grande" type="submit">Entrar a la fila</button>
+  </form>
+  <p class="chip nota" id="sinSala" style="display:none">Escanea el código QR de la pantalla para entrar.</p>
+</section>
+
+<section id="espera" class="movil oculto">
+  <div class="marca"><i></i><span class="lblMarca"></span></div>
+  <h1 id="esperaTit">Estás en la fila</h1>
+  <div class="num" id="esperaPos"></div>
+  <p id="esperaTxt"></p>
+  <div class="demo" aria-hidden="true"><div class="cel"></div><div class="piso"></div><div class="bola"></div></div>
+  <p class="nota">Cuando te toque: agarra el celular <b>vertical</b> con las dos manos, como el grip del putter, y haz el swing como un péndulo. <b>La velocidad del swing es la fuerza.</b></p>
+</section>
+
+<section id="turno" class="movil oculto">
+  <h1>Te toca,<br><span id="turnoNombre">tú</span></h1>
+  <div class="demo" aria-hidden="true"><div class="cel"></div><div class="piso"></div><div class="bola"></div></div>
+  <p class="nota">Celular <b>vertical</b>, pulgares sobre la pantalla. Quédate quieto, lleva el palo atrás y pégale a la bola.</p>
+  <button class="btn grande" id="empezar" type="button">Empezar</button>
+</section>
+
+<section id="jugar" class="movil oculto">
+  <div class="cab"><div class="h" id="jHoyo">Hoyo 1</div><div class="d" id="jDato"></div></div>
+  <div class="apuntar" id="apuntar">
+    <div class="fila">
+      <button id="izq" type="button" aria-label="Apuntar más a la izquierda">◀</button>
+      <div class="pista" id="pista"><i id="mira"></i></div>
+      <button id="der" type="button" aria-label="Apuntar más a la derecha">▶</button>
+    </div>
+    <div class="txt" id="apTxt">Apuntas directo al hoyo</div>
+  </div>
+  <div class="grip espera" id="grip">
+    <div class="banda" id="banda"></div>
+    <div class="pend" aria-hidden="true">
+      <svg viewBox="0 0 110 72"><path d="M15 14 A46 46 0 0 0 95 14" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3" stroke-linecap="round"/>
+        <g id="palo" transform="rotate(0 55 4)"><line x1="55" y1="4" x2="55" y2="58" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="45" y="56" width="20" height="9" rx="2.5" fill="#fff"/></g>
+        <circle cx="55" cy="66" r="4.5" fill="#fff" opacity=".9"/></svg>
+    </div>
+    <div class="est" id="est">Mira la pantalla</div>
+    <div class="sub" id="sub"></div>
+    <div class="flecha" id="flecha">Arrastra hacia abajo y empuja hacia arriba</div>
+  </div>
+  <div class="pie"><button id="modo" type="button">Usar el dedo</button></div>
+  <div class="res oculto" id="res"><b id="resTit"></b><span id="resSub"></span></div>
+</section>
+
+<section id="fin" class="movil oculto">
+  <div class="marca"><i></i><span class="lblMarca"></span></div>
+  <h1 id="finTit">Tu tarjeta</h1>
+  <div class="total" id="finTotal"></div>
+  <div class="tarjeta" id="finTarjeta"></div>
+  <div id="finPos"></div>
+  <button class="btn grande" id="otra" type="button">Jugar otra vez</button>
+</section>
+
+<script src="../comun/lib/paho-mqtt.min.js?v=2"></script>
+<script src="../comun/util.js?v=2"></script>
+<script src="../comun/conexion.js?v=2"></script>
+<script src="pendulo.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var D = DSRD;
+var CODIGO = String(D.param('s', '')).toUpperCase();
+var MARCA = String(D.param('marca', 'Tu marca')).slice(0, 28);
+var COLOR = D.color(D.param('color', ''), '#17375E');
+var LOGO = D.param('logo', '');
+document.documentElement.style.setProperty('--marca', COLOR);
+document.documentElement.style.setProperty('--marca-txt', D.textoSobre(COLOR));
+document.querySelectorAll('.lblMarca').forEach(function (el) { el.textContent = MARCA; });
+(function () {
+  var b = D.$('#banda');
+  if (LOGO) { var im = new Image(); im.alt = MARCA; im.onerror = function () { b.textContent = MARCA; }; im.src = LOGO; b.appendChild(im); }
+  else b.textContent = MARCA;
+})();
+
+var pantallas = ['entrada', 'espera', 'turno', 'jugar', 'fin'];
+var actual = 'entrada';
+function ver(id) { actual = id; pantallas.forEach(function (p) { D.$('#' + p).classList.toggle('oculto', p !== id); }); }
+function red(txt) { var r = D.$('#red'); r.textContent = txt || ''; r.classList.toggle('oculto', !txt); }
+
+var nombreInput = D.$('#nombre');
+try { nombreInput.value = localStorage.getItem('dsrd_nombre') || ''; } catch (e) {}
+if (!/^[A-Z]{4}$/.test(CODIGO) || !/^[a-z0-9]{8}$/.test(String(D.param('k', '')))) {
+  D.$('#formEntrada').style.display = 'none';
+  D.$('#sinSala').style.display = '';
+  D.$('#entradaTxt').textContent = 'Este control se abre desde la pantalla del juego.';
+}
+
+/* ================= Sonido del golpe en el celular ================= */
+var acx = null;
+function tock(fuerza) {
+  try {
+    if (!acx) acx = new (window.AudioContext || window.webkitAudioContext)();
+    if (acx.state === 'suspended') acx.resume();
+    var t = acx.currentTime, n = Math.floor(acx.sampleRate * 0.06), buf = acx.createBuffer(1, n, acx.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+    var src = acx.createBufferSource(); src.buffer = buf;
+    var bp = acx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2300; bp.Q.value = 1.4;
+    var g = acx.createGain(); g.gain.value = 0.25 + Math.min(0.6, fuerza);
+    src.connect(bp); bp.connect(g); g.connect(acx.destination); src.start(t);
+    var o = acx.createOscillator(), og = acx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(1050, t); o.frequency.exponentialRampToValueAtTime(620, t + 0.05);
+    og.gain.setValueAtTime(0.18, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    o.connect(og); og.connect(acx.destination); o.start(t); o.stop(t + 0.1);
+  } catch (e) {}
+}
+
+/* ================= Péndulo virtual (giroscopio) ================= */
+var hayGiro = false, sinGiro = 0, eventosMov = 0, modoDedo = false;
+var armado = false, ultEnvioSw = 0, ultEstado = '', golpeEnviado = false;
+var pendulo = new D.Pendulo({
+  alCambio: function (e) { pintarEstado(); enviarSwing(); if (e === 'listo') D.vibrar(15); },
+  alAngulo: function () { enviarSwing(); },
+  alCancelar: function () {},
+  alGolpe: function (g) { golpe(g.w, g.top, 'sensor'); }
+});
+function alMovimiento(e) {
+  eventosMov++;
+  var r = e.rotationRate, a = e.accelerationIncludingGravity;
+  if (!r || r.alpha === null || r.alpha === undefined) { sinGiro++; return; }
+  hayGiro = true;
+  var t = e.timeStamp > 0 && e.timeStamp < 1e11 ? e.timeStamp : performance.now();
+  pendulo.muestra(t, r.alpha || 0, r.beta || 0, r.gamma || 0, a ? a.x : null, a ? a.y : null, a ? a.z : null);
+}
+function pedirSensores() {
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      return DeviceMotionEvent.requestPermission().then(function (r) { return r === 'granted'; }).catch(function () { return false; });
+    }
+  } catch (e) {}
+  return Promise.resolve(true);
+}
+function revisarSensor() {
+  // sin giroscopio (o sin permiso): se juega con el dedo
+  if (!hayGiro && !modoDedo) usarDedo(true, true);
+}
+
+/* ================= Modo dedo (respaldo): arrastrar abajo = backswing, empujar arriba = golpe ================= */
+var grip = D.$('#grip'), dedo = null;
+function usarDedo(si, auto) {
+  modoDedo = !!si;
+  grip.classList.toggle('dedo', modoDedo);
+  D.$('#modo').textContent = modoDedo ? (hayGiro ? 'Usar el swing del celular' : 'Sin sensor de movimiento: juega con el dedo') : 'Usar el dedo';
+  D.$('#modo').disabled = modoDedo && !hayGiro;
+  if (modoDedo) pendulo.desarmar(); else if (armado) pendulo.armar();
+  pintarEstado();
+}
+grip.addEventListener('pointerdown', function (e) {
+  if (!modoDedo || !armado || golpeEnviado) return;
+  e.preventDefault();
+  try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+  dedo = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: performance.now(), v: 0, atras: false, top: 0 };
+});
+grip.addEventListener('pointermove', function (e) {
+  if (!dedo || e.pointerId !== dedo.id) return;
+  var t = performance.now(), dt = Math.max(1, t - dedo.t), y = e.clientY;
+  var vInst = (dedo.y - y) / dt * 1000;      // px/s hacia arriba
+  dedo.v = dedo.v * 0.45 + vInst * 0.55;
+  dedo.t = t;
+  var H = grip.clientHeight || 400, baj = y - dedo.y0;
+  if (baj > 12) dedo.atras = true;
+  dedo.top = Math.max(dedo.top, baj);
+  if (dedo.atras && dedo.y > dedo.y0 && y <= dedo.y0 && dedo.v > 0) {
+    // cruzó la posición de la bola subiendo: golpe
+    var w = dedo.v / H * 42;
+    dedo.y = y;
+    var top = dedo.top / H * 40;
+    dedo = null;
+    golpe(w, top, 'dedo');
+    return;
+  }
+  dedo.y = y;
+  if (dedo.atras) {
+    var th = Math.max(0, baj) / H * 40;
+    dibujarPalo(th);
+    enviarSwing(dedo.v > 0 ? 'adelante' : 'atras', th);
+  }
+});
+['pointerup', 'pointercancel'].forEach(function (ev) {
+  grip.addEventListener(ev, function (e) { if (dedo && e.pointerId === dedo.id) { dedo = null; dibujarPalo(0); enviarSwing('dedo', 0); } });
+});
+
+/* ================= Apuntar ================= */
+var ap = 0, distHoyo = 3, apEnviado = null, apUlt = 0;
+var AP_MAX = 25;
+function fijarAp(v, enviar) {
+  ap = Math.max(-AP_MAX, Math.min(AP_MAX, Math.round(v * 100) / 100));
+  D.$('#mira').style.left = (50 + ap / AP_MAX * 46) + '%';
+  var cm = Math.round(Math.tan(ap * Math.PI / 180) * distHoyo * 100);
+  var txt = Math.abs(cm) < 1 ? 'Apuntas directo al hoyo' : 'Apuntas <b>' + (Math.abs(cm) >= 100 ? (Math.abs(cm) / 100).toFixed(2).replace('.', ',') + ' m' : Math.abs(cm) + ' cm') + '</b> <span>a la ' + (cm > 0 ? 'derecha' : 'izquierda') + ' del hoyo</span>';
+  D.$('#apTxt').innerHTML = txt;
+  if (enviar) mandarAp(false);
+}
+function mandarAp(forzar) {
+  var t = performance.now();
+  if (!con || (!forzar && t - apUlt < 70) || ap === apEnviado) return;
+  apUlt = t; apEnviado = ap;
+  con.enviar({ t: 'ap', a: ap });
+}
+setInterval(function () { if (armado && ap !== apEnviado) mandarAp(true); }, 150);
+var pista = D.$('#pista'), arrastre = null;
+pista.addEventListener('pointerdown', function (e) {
+  if (!armado || golpeEnviado) return;
+  e.preventDefault();
+  try { pista.setPointerCapture(e.pointerId); } catch (err) {}
+  arrastre = { id: e.pointerId, x: e.clientX, ap: ap };
+  pendulo.pausar(true);
+});
+pista.addEventListener('pointermove', function (e) {
+  if (!arrastre || e.pointerId !== arrastre.id) return;
+  var w = pista.clientWidth || 260;
+  fijarAp(arrastre.ap + (e.clientX - arrastre.x) / w * 12, true);
+});
+['pointerup', 'pointercancel'].forEach(function (ev) {
+  pista.addEventListener(ev, function (e) {
+    if (arrastre && e.pointerId === arrastre.id) { arrastre = null; mandarAp(true); pendulo.pausar(false); }
+  });
+});
+function botonAp(el, dir) {
+  var rep = null, ini = null;
+  function paso() { if (armado && !golpeEnviado) fijarAp(ap + dir * 0.25, true); }
+  function on(e) {
+    e.preventDefault(); if (!armado || golpeEnviado) return;
+    el.classList.add('on'); pendulo.pausar(true); paso();
+    ini = setTimeout(function () { rep = setInterval(paso, 70); }, 380);
+  }
+  function off() { el.classList.remove('on'); clearTimeout(ini); clearInterval(rep); rep = ini = null; mandarAp(true); pendulo.pausar(false); }
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', function () { if (rep || ini) off(); });
+}
+botonAp(D.$('#izq'), -1); botonAp(D.$('#der'), 1);
+window.addEventListener('keydown', function (e) {
+  if (actual !== 'jugar' || !armado) return;
+  if (e.key === 'ArrowLeft') fijarAp(ap - 0.25, true);
+  if (e.key === 'ArrowRight') fijarAp(ap + 0.25, true);
+});
+
+/* ================= Golpe ================= */
+function golpe(w, top, modo) {
+  if (!armado || golpeEnviado) return;
+  golpeEnviado = true; armado = false;
+  pendulo.desarmar();
+  tock(Math.min(1, w / 160));
+  D.vibrar(w > 120 ? 45 : 28);
+  grip.className = 'grip golpe' + (modoDedo ? ' dedo' : '');
+  D.$('#est').textContent = '¡Golpe!';
+  D.$('#sub').textContent = 'Swing a ' + Math.round(w) + '°/s · mira la pantalla';
+  dibujarPalo(0);
+  if (con) con.enviar({ t: 'golpe', w: Math.round(w * 10) / 10, a: ap, top: Math.round(top * 10) / 10, m: modo });
+}
+
+/* ================= Estado visible del grip ================= */
+function dibujarPalo(th) { D.$('#palo').setAttribute('transform', 'rotate(' + Math.max(-45, Math.min(45, th)).toFixed(1) + ' 55 4)'); }
+function pintarEstado() {
+  if (actual !== 'jugar') return;
+  var est = D.$('#est'), sub = D.$('#sub');
+  if (golpeEnviado) return;
+  if (!armado) {
+    grip.className = 'grip espera' + (modoDedo ? ' dedo' : '');
+    est.textContent = 'Mira la pantalla'; sub.textContent = '';
+    return;
+  }
+  if (modoDedo) {
+    grip.className = 'grip listo dedo';
+    est.textContent = 'Listo';
+    sub.textContent = 'La velocidad del dedo es la fuerza.';
+    return;
+  }
+  var e = pendulo.estado;
+  grip.className = 'grip' + (e === 'listo' ? ' listo' : e === 'atras' || e === 'adelante' ? ' listo moviendo' : '');
+  if (e === 'vertical') { est.textContent = 'Ponlo vertical'; sub.textContent = 'Como el grip del putter, con las dos manos.'; }
+  else if (e === 'quieto') { est.textContent = 'Quieto…'; sub.textContent = 'Apunta el palo a la bola y no te muevas.'; }
+  else if (e === 'listo') { est.textContent = 'Listo'; sub.textContent = 'Lleva el palo atrás y pégale. Más rápido = más fuerte.'; }
+  else if (e === 'atras') { est.textContent = 'Atrás…'; sub.textContent = ''; }
+  else if (e === 'adelante') { est.textContent = '¡Pégale!'; sub.textContent = ''; }
+}
+function enviarSwing(forzarEstado, thDedo) {
+  var e = forzarEstado || (modoDedo ? 'dedo' : pendulo.estado);
+  var th = thDedo !== undefined ? thDedo : (pendulo.theta || 0);
+  var moviendo = e === 'atras' || e === 'adelante';
+  if (thDedo === undefined) { if (moviendo) dibujarPalo(th); else if (!dedo) dibujarPalo(0); }
+  if (!con || !armado) return;
+  var t = performance.now();
+  // los cambios de estado salen al instante; el ángulo en movimiento, ~15 veces por segundo
+  if (e === ultEstado && !(moviendo && t - ultEnvioSw > 66)) return;
+  ultEnvioSw = t; ultEstado = e;
+  con.enviar({ t: 'sw', a: Math.round(th * 10) / 10, e: e });
+}
+
+/* ================= Conexión ================= */
+var con = null, tRes = null;
+function conectar(nombre) {
+  con = D.unirse({
+    juego: 'golf', codigo: CODIGO, nombre: nombre,
+    alEstado: function (e, det) {
+      if (e === 'conectado') red('');
+      else if (e === 'conectando') red('Conectando con la pantalla…');
+      else if (e === 'reconectando') red('Reconectando…');
+      else if (e === 'sin-sala') red('No encuentro la pantalla. Vuelve a escanear el código.');
+      else if (e === 'error') red(det || 'Error de conexión');
+    },
+    alMensaje: alMensaje
+  });
+}
+function mostrarRes(tit, sub, ms) {
+  D.$('#resTit').textContent = tit || ''; D.$('#resSub').textContent = sub || '';
+  D.$('#res').classList.toggle('oculto', !tit);
+  clearTimeout(tRes);
+  if (tit && ms) tRes = setTimeout(function () { D.$('#res').classList.add('oculto'); }, ms);
+}
+function marcaHoyo(m) {
+  D.$('#jHoyo').textContent = 'Hoyo ' + m.h + (m.nombre ? ' · ' + m.nombre : '');
+  D.$('#jHoyo').title = m.nombre || '';
+}
+function alMensaje(m) {
+  if (m.t === 'estado') {
+    if (m.f === 'espera') {
+      ver('espera'); armado = false; pendulo.desarmar();
+      D.$('#esperaTit').textContent = m.pos === 1 ? 'Sigues tú' : 'Estás en la fila';
+      D.$('#esperaPos').textContent = m.pos > 0 ? '#' + m.pos : '';
+      D.$('#esperaTxt').textContent = m.juega ? 'Ahora está jugando ' + m.juega + '.' : 'Prepárate, ya casi.';
+    } else if (m.f === 'turno') {
+      if (actual !== 'turno') { D.vibrar([80, 60, 80]); D.sonido.bien(); }
+      ver('turno'); armado = false; pendulo.desarmar();
+    } else if (m.f === 'hoyo') {
+      ver('jugar'); armado = false; golpeEnviado = false; pendulo.desarmar();
+      marcaHoyo(m);
+      D.$('#jDato').innerHTML = '<b>' + String(m.d.toFixed(1)).replace('.', ',') + ' m</b> · par ' + m.par;
+      mostrarRes('Hoyo ' + m.h + ' de ' + m.de, m.nombre + ' · ' + String(m.d.toFixed(1)).replace('.', ',') + ' m', 2600);
+      pintarEstado();
+    } else if (m.f === 'golpe') {
+      ver('jugar');
+      marcaHoyo(m);
+      distHoyo = Math.max(0.3, +m.d || 3);
+      D.$('#jDato').innerHTML = 'golpe ' + m.g + ' · <b>' + (distHoyo < 1 ? Math.round(distHoyo * 100) + ' cm' : String(distHoyo.toFixed(1)).replace('.', ',') + ' m') + '</b>';
+      if (!armado || golpeEnviado) {
+        golpeEnviado = false; armado = true;
+        fijarAp(+m.a || 0, false); apEnviado = ap;
+        if (!modoDedo) pendulo.armar();
+        if (m.g > 1) mostrarRes('', '', 0);
+      }
+      pintarEstado();
+    } else if (m.f === 'rodando') {
+      ver('jugar'); armado = false; pendulo.desarmar();
+      if (!golpeEnviado) pintarEstado();
+    } else if (m.f === 'fin') {
+      ver('fin'); armado = false; pendulo.desarmar();
+      pintarFin(m);
+    }
+  } else if (m.t === 'res') {
+    mostrarRes(m.tit, m.sub, m.ms || 3200);
+    if (m.vib) D.vibrar(m.vib);
+    if (m.bien) D.sonido.bien();
+  } else if (m.t === 'perdiste') {
+    ver('fin'); armado = false; pendulo.desarmar();
+    D.$('#finTit').textContent = 'Se te pasó el turno';
+    D.$('#finTotal').textContent = '';
+    D.$('#finTarjeta').innerHTML = '';
+    D.$('#finPos').textContent = 'Puedes volver a la fila.';
+  }
+}
+function signoPar(n) { return n === 0 ? 'E' : (n > 0 ? '+' + n : '−' + Math.abs(n)); }
+function pintarFin(m) {
+  D.$('#finTit').textContent = m.reto ? 'Tu reto' : 'Tu tarjeta';
+  if (m.reto) {
+    D.$('#finTotal').innerHTML = m.adentro + '<small>' + (m.adentro === 1 ? 'embocada' : 'embocadas') + '</small>';
+  } else {
+    D.$('#finTotal').innerHTML = m.tot + '<small>golpes · ' + signoPar(m.tot - m.par) + '</small>';
+  }
+  var t = m.tarjeta || [];
+  var h = '<table><tr><th>Hoyo</th>' + t.map(function (x, i) { return '<th>' + (i + 1) + '</th>'; }).join('') + '</tr>';
+  if (m.reto) {
+    h += '<tr><th>Quedó a</th>' + t.map(function (x) { return '<td>' + (x.g === 0 ? '<i class="bajo">●</i>' : (x.d < 1 ? Math.round(x.d * 100) + 'cm' : x.d.toFixed(1) + 'm')) + '</td>'; }).join('') + '</tr>';
+  } else {
+    h += '<tr><th>Par</th>' + t.map(function (x) { return '<td>' + x.par + '</td>'; }).join('') + '</tr>';
+    h += '<tr><th>Golpes</th>' + t.map(function (x) {
+      var dif = x.g - x.par, c = dif < 0 ? 'bajo' : dif === 1 ? 'sobre' : dif > 1 ? 'doble' : '';
+      return '<td><i class="' + c + '">' + x.g + '</i></td>';
+    }).join('') + '</tr>';
+  }
+  D.$('#finTarjeta').innerHTML = h + '</table>';
+  D.$('#finPos').textContent = m.pos ? 'Puesto ' + m.pos + ' de ' + m.total + ' hoy' : '';
+}
+
+D.$('#formEntrada').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var nombre = D.limpiarNombre(nombreInput.value) || 'Jugador';
+  try { localStorage.setItem('dsrd_nombre', nombreInput.value.trim()); } catch (err) {}
+  nombreInput.blur();
+  D.sonido.activar();
+  tock(0); // desbloquea el audio en iPhone dentro del toque
+  D.mantenerEncendida();
+  D.$('#turnoNombre').textContent = nombre;
+  pedirSensores().then(function (ok) {
+    if (ok) window.addEventListener('devicemotion', alMovimiento);
+    setTimeout(revisarSensor, 1800);
+  });
+  ver('espera');
+  D.$('#esperaTit').textContent = 'Conectando…';
+  D.$('#esperaPos').textContent = '';
+  D.$('#esperaTxt').textContent = '';
+  conectar(nombre);
+});
+D.$('#empezar').addEventListener('click', function () {
+  D.sonido.activar();
+  if (con) con.enviar({ t: 'empezar' });
+});
+D.$('#otra').addEventListener('click', function () { if (con) con.enviar({ t: 'otra' }); });
+D.$('#modo').addEventListener('click', function () { if (hayGiro || !modoDedo) usarDedo(!modoDedo); });
+
+/* Teclado (para probar en computadora): espacio = golpe de prueba con fuerza media */
+window.addEventListener('keydown', function (e) {
+  if (e.key === ' ' && armado && !golpeEnviado && D.modoLocal) golpe(70, 15, 'dedo');
+});
+})();
+</script>
+</body>
+</html>

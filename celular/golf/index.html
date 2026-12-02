@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E3B2E">
+<meta name="robots" content="noindex">
+<title>Putt perfecto · Digital Sign RD</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%230E3B2E%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@500;600;700&family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css?v=2">
+<style>
+:root{--marca:#17375E;--marca-txt:#fff;--pino:#0E3B2E;--pino-osc:#072219;--tiza:#fff;--papel:#F3F7F4;--linea:#D3E0D8;--niebla:#5F7D71;--rojo:#C8102E}
+html,body{background:#9CC8E8;color:#fff;font-family:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+.serif{font-family:'Libre Caslon Display',Georgia,'Times New Roman',serif;font-weight:400}
+.num{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+#escena{position:fixed;inset:0;width:100%;height:100%;display:block}
+#velo{position:fixed;inset:0;z-index:5;pointer-events:none;background:linear-gradient(180deg,rgba(7,34,25,.05) 0%,rgba(7,34,25,.25) 38%,rgba(7,34,25,.86) 72%,rgba(7,34,25,.94) 100%);transition:opacity .6s}
+.capa{position:fixed;inset:0;z-index:10;display:flex;padding:5vmin}
+.tarjeta{background:var(--tiza);color:var(--pino);border-radius:1.6vmin;box-shadow:0 1.4vmin 4vmin rgba(4,24,17,.35)}
+
+/* ===================== Lobby ===================== */
+#lobby{flex-direction:column;justify-content:flex-end;align-items:stretch;gap:3vmin}
+.lob-marca{position:fixed;top:5vmin;left:5vmin;display:flex;align-items:center;gap:1.6vmin;background:rgba(255,255,255,.92);color:var(--pino);border-radius:1.2vmin;padding:1.4vmin 2.2vmin;max-width:60vw}
+.lob-marca img{height:6vmin;max-width:34vmin;object-fit:contain;display:block}
+.lob-marca b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:3.6vmin;letter-spacing:.02em;line-height:1}
+.lob-marca i{width:2vmin;height:2vmin;border-radius:.4vmin;background:var(--marca);flex:none}
+.titulo{margin:0;font-family:'Libre Caslon Display',Georgia,serif;font-weight:400;font-size:15vmin;line-height:.86;letter-spacing:-.015em;color:#fff;text-shadow:0 .6vmin 3vmin rgba(0,0,0,.35)}
+.bajada{margin:0;font-size:3.4vmin;line-height:1.35;color:#E6F0EA;max-width:72vmin;font-weight:500}
+.lob-fila{display:flex;gap:3vmin;align-items:stretch}
+.qrbox{padding:2vmin;display:flex;flex-direction:column;align-items:center;gap:1.2vmin;flex:none}
+.qrbox .qr{width:30vmin;padding:0;background:none;border-radius:0}
+.qrbox .codigo{color:var(--niebla);font-size:2.6vmin;font-weight:600}
+.qrbox .codigo b{color:var(--pino);letter-spacing:.16em;font-family:'Barlow Condensed',sans-serif;font-size:3.2vmin}
+.qrbox .esc{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:3.4vmin;color:var(--pino);line-height:1}
+.pasos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center;gap:1.8vmin;counter-reset:p}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:5vmin 1fr;align-items:center;gap:1.6vmin;font-size:3vmin;font-weight:600;line-height:1.2;color:#fff}
+.pasos li::before{content:counter(p);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:3.2vmin;width:5vmin;height:5vmin;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--pino)}
+.fila{font-size:2.6vmin;color:#CFE0D7;min-height:3vmin}
+.fila b{color:#fff}
+
+/* Tablero de líderes: como el de un torneo */
+.tablero{overflow:hidden;min-width:44vmin}
+.tablero h3{margin:0;background:var(--pino);color:#fff;font-family:'Libre Caslon Display',Georgia,serif;font-weight:400;font-size:3.4vmin;padding:1.4vmin 2.4vmin}
+.tablero ol{list-style:none;margin:0;padding:.6vmin 0;counter-reset:r}
+.tablero li{counter-increment:r;display:grid;grid-template-columns:5vmin 1fr auto;align-items:baseline;gap:1.4vmin;padding:.9vmin 2.4vmin;border-top:1px solid var(--linea)}
+.tablero li:first-child{border-top:0}
+.tablero li::before{content:counter(r);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:2.8vmin;color:var(--niebla)}
+.tablero li span{font-size:3vmin;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tablero li b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:3.6vmin;text-align:right;min-width:7vmin}
+.tablero li b.bajo{color:var(--rojo)}
+.tablero li small{display:block;font-size:2vmin;color:var(--niebla);font-weight:500}
+.tablero li.yo{background:#FFF7D6}
+.tablero .vacio{padding:2vmin 2.4vmin;font-size:2.6vmin;color:var(--niebla)}
+
+@media (orientation:landscape){
+  #velo{background:linear-gradient(90deg,rgba(7,34,25,.9) 0%,rgba(7,34,25,.72) 38%,rgba(7,34,25,.12) 66%,rgba(7,34,25,0) 100%)}
+  #lobby{justify-content:center;align-items:flex-start;padding:5vmin 6vmin;max-width:68vw;gap:2.4vmin}
+  .lob-marca{position:static;margin-bottom:.6vmin}
+  .titulo{font-size:12.5vmin}
+  .bajada{max-width:96vmin;font-size:3vmin}
+  .qrbox .qr{width:24vmin}
+  .pasos li{font-size:2.7vmin}
+  .tablero.lado{position:fixed;right:5vmin;bottom:5vmin;min-width:52vmin}
+}
+@media (orientation:portrait){
+  .tablero.lado{width:100%}
+}
+
+/* ===================== Te toca ===================== */
+#listo{align-items:flex-end;justify-content:center;text-align:center}
+#listo .caja{padding:4vmin 5vmin;max-width:86vmin;width:100%}
+#listo .k2{font-size:3vmin;color:var(--niebla);font-weight:600}
+#listo h2{margin:.6vmin 0 1.6vmin;font-family:'Libre Caslon Display',Georgia,serif;font-weight:400;font-size:11vmin;line-height:1}
+#listo p{margin:0;font-size:3.2vmin;line-height:1.4;color:#36584B}
+#listo p b{color:var(--pino)}
+@media (orientation:landscape){#listo{align-items:center}}
+
+/* ===================== HUD ===================== */
+#hud{position:fixed;inset:0;z-index:8;pointer-events:none}
+.h-sup{position:absolute;left:3vmin;right:3vmin;top:3vmin;display:flex;justify-content:space-between;align-items:flex-start;gap:2vmin}
+.chip-marca{display:flex;align-items:center;gap:1.2vmin;background:rgba(255,255,255,.92);color:var(--pino);border-radius:1vmin;padding:1vmin 1.6vmin}
+.chip-marca img{height:4.4vmin;max-width:26vmin;object-fit:contain;display:block}
+.chip-marca b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.8vmin;line-height:1}
+.chip-marca i{width:1.6vmin;height:1.6vmin;border-radius:.3vmin;background:var(--marca)}
+.qr-mini{display:flex;align-items:center;gap:1.2vmin;margin-top:1.2vmin;background:rgba(255,255,255,.92);color:var(--pino);border-radius:1vmin;padding:1vmin 1.4vmin 1vmin 1vmin;font-size:1.9vmin;font-weight:600;line-height:1.25;max-width:30vmin}
+.qr-mini .qr{width:10vmin;flex:none;background:none;padding:0;border-radius:0}
+.jugador{text-align:right}
+.jugador .nom{font-family:'Libre Caslon Display',Georgia,serif;font-size:5vmin;line-height:1;text-shadow:0 .3vmin 1.6vmin rgba(0,0,0,.45);max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jugador .tot{display:inline-flex;align-items:baseline;gap:1vmin;margin-top:1vmin;background:var(--tiza);color:var(--pino);border-radius:1vmin;padding:.6vmin 1.6vmin}
+.jugador .tot b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:4.4vmin;line-height:1}
+.jugador .tot b.bajo{color:var(--rojo)}
+.jugador .tot span{font-size:2vmin;color:var(--niebla);font-weight:600}
+.jugador .tiempo{margin-top:1vmin;font-size:2.4vmin;font-weight:700;color:#FFE08A;text-shadow:0 .2vmin 1vmin rgba(0,0,0,.6)}
+
+.h-inf{position:absolute;left:3vmin;right:3vmin;bottom:3vmin;display:grid;gap:2vmin;grid-template-columns:auto 1fr auto;grid-template-areas:"mapa . swing" "hoyo hoyo hoyo";align-items:end}
+.c-mapa{grid-area:mapa;width:30vmin;padding:1.2vmin 1.2vmin .8vmin}
+.c-mapa canvas{width:100%;height:36vmin;display:block}
+.c-mapa p{margin:.6vmin 0 0;font-size:1.75vmin;line-height:1.25;color:var(--niebla);font-weight:600}
+.c-swing{grid-area:swing;width:30vmin;padding:1.4vmin 1.6vmin 1.4vmin;text-align:center}
+.c-swing svg{width:100%;height:auto;display:block}
+.c-swing .est{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:3.4vmin;line-height:1.05;min-height:3.6vmin}
+.c-swing .est.listo{color:#1F8A4C}
+.c-swing .det{font-size:2vmin;color:var(--niebla);font-weight:600;min-height:2.4vmin;margin-top:.3vmin}
+.fuerza{margin-top:1vmin;text-align:left}
+.fuerza .barra{position:relative;height:1.8vmin;border-radius:1vmin;background:var(--papel);box-shadow:inset 0 0 0 1px var(--linea);overflow:visible}
+.fuerza .zona{position:absolute;top:0;bottom:0;background:#BFE3C8;border-radius:1vmin}
+.fuerza .marca{position:absolute;top:-.6vmin;bottom:-.6vmin;width:.6vmin;margin-left:-.3vmin;border-radius:.3vmin;background:var(--pino)}
+.fuerza .txt{display:flex;justify-content:space-between;align-items:baseline;margin-top:.6vmin;font-size:2vmin;color:var(--niebla);font-weight:600}
+.fuerza .txt b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:3vmin;color:var(--pino)}
+.c-hoyo{grid-area:hoyo;display:grid;grid-template-columns:1.9fr 1fr 1fr .8fr;overflow:hidden}
+body.presentando .h-inf{opacity:0}
+.h-inf{transition:opacity .4s}
+.c-hoyo>div{padding:1.3vmin 2vmin 1.2vmin;border-left:1px solid var(--linea);min-width:0}
+.c-hoyo>div:first-child{border-left:0}
+.c-hoyo span{display:block;font-size:1.9vmin;color:var(--niebla);font-weight:600;white-space:nowrap}
+.c-hoyo b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:4.8vmin;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-hoyo .nomh{font-family:'Libre Caslon Display',Georgia,serif;font-weight:400;font-size:4.2vmin}
+@media (orientation:landscape){
+  .h-inf{grid-template-columns:auto 1fr auto;grid-template-areas:". . swing" "hoyo hoyo hoyo"}
+  .c-mapa{position:fixed;left:3vmin;top:25vmin;bottom:auto;width:27vmin}
+  .h-inf{left:3vmin;right:3vmin}
+  .c-mapa canvas{height:40vmin}
+  .c-hoyo{max-width:118vmin}
+}
+
+/* Mensaje del golpe */
+#msg{position:fixed;left:0;right:0;top:30%;z-index:9;text-align:center;pointer-events:none;opacity:0;transform:translateY(2vmin);transition:opacity .35s,transform .35s}
+#msg.on{opacity:1;transform:none}
+#msg b{display:block;font-family:'Libre Caslon Display',Georgia,serif;font-weight:400;font-size:12vmin;line-height:1;color:#fff;text-shadow:0 .5vmin 3vmin rgba(0,0,0,.5)}
+#msg span{display:inline-block;margin-top:1.6vmin;font-size:3.4vmin;font-weight:600;color:var(--pino);background:#fff;border-radius:99px;padding:1vmin 2.6vmin}
+#msg.grande b{font-size:16vmin}
+
+/* Presentación del hoyo: como una página del libro de yardas */
+#intro{position:fixed;z-index:9;left:5vmin;right:5vmin;bottom:9vmin;display:grid;grid-template-columns:auto 1fr;gap:0 3vmin;align-items:center;padding:3vmin 3.6vmin;opacity:0;transform:translateY(3vmin);transition:opacity .45s,transform .45s;pointer-events:none}
+#intro.on{opacity:1;transform:none}
+#intro .n{font-family:'Libre Caslon Display',Georgia,serif;font-size:22vmin;line-height:.8;color:var(--pino);grid-row:span 2}
+#intro .nom{font-family:'Libre Caslon Display',Georgia,serif;font-size:7vmin;line-height:1}
+#intro .de{font-size:2.4vmin;color:var(--niebla);font-weight:600;margin-bottom:.6vmin}
+#intro .datos{display:flex;gap:4vmin;margin-top:1.8vmin}
+#intro .datos div span{display:block;font-size:2vmin;color:var(--niebla);font-weight:600}
+#intro .datos div b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:5.4vmin;line-height:1}
+@media (orientation:landscape){#intro{left:auto;right:4vmin;bottom:4vmin;width:78vmin;padding:2.4vmin 3vmin}#intro .n{font-size:18vmin}#intro .nom{font-size:6vmin}}
+
+/* ===================== Resultado ===================== */
+#resultado{align-items:center;justify-content:center}
+.res{width:100%;max-width:96vmin;display:flex;flex-direction:column;gap:2.4vmin}
+.res .cab{padding:3vmin 3.4vmin 2.4vmin}
+.res .k2{font-size:2.8vmin;color:var(--niebla);font-weight:600}
+.res h2{margin:.4vmin 0 0;font-family:'Libre Caslon Display',Georgia,serif;font-weight:400;font-size:9vmin;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .total{display:flex;align-items:baseline;gap:2vmin;margin-top:1.4vmin}
+.res .total b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13vmin;line-height:.9}
+.res .total b.bajo{color:var(--rojo)}
+.res .total span{font-size:3vmin;color:var(--niebla);font-weight:600}
+.res .pos{margin-top:1.2vmin;font-size:3.2vmin;font-weight:700;color:var(--pino)}
+.tarjeta-golf{width:100%;border-collapse:collapse;margin-top:2vmin;font-family:'Barlow Condensed',sans-serif}
+.tarjeta-golf th{font-family:'Barlow',sans-serif;font-size:2vmin;color:var(--niebla);font-weight:600;padding:.6vmin 0;text-align:center}
+.tarjeta-golf th:first-child,.tarjeta-golf td:first-child{text-align:left;width:16vmin}
+.tarjeta-golf td{text-align:center;font-weight:600;font-size:3.6vmin;padding:.8vmin 0;border-top:1px solid var(--linea)}
+.tarjeta-golf td:first-child{font-family:'Barlow',sans-serif;font-size:2.2vmin;color:var(--niebla)}
+.tarjeta-golf i{display:inline-grid;place-items:center;width:5.4vmin;height:5.4vmin;font-style:normal}
+.tarjeta-golf i.bajo{border:.35vmin solid var(--rojo);border-radius:50%;color:var(--rojo)}
+.tarjeta-golf i.sobre{border:.35vmin solid var(--pino)}
+.tarjeta-golf i.doble{border:.35vmin solid var(--pino);box-shadow:0 0 0 .3vmin #fff,0 0 0 .65vmin var(--pino)}
+.res .sig{font-size:2.8vmin;color:#D6E6DC;text-align:center;font-weight:600}
+
+#aviso{position:fixed;left:50%;top:18vmin;transform:translateX(-50%);z-index:20;background:#fff;color:var(--pino);font-size:3vmin;font-weight:700;padding:1.6vmin 3.4vmin;border-radius:99px;white-space:nowrap;box-shadow:0 1vmin 3vmin rgba(0,0,0,.3)}
+body.jugando #pc,body.jugando .estado-red{display:none}
+#pc{position:fixed;right:12px;bottom:10px;z-index:40;font:inherit;font-size:12px;color:#DCE8E1;background:rgba(7,34,25,.55);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 14px}
+.estado-red{color:#DCE8E1}
+@media (prefers-reduced-motion:reduce){#msg,#intro{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="escena"></canvas>
+<div id="velo"></div>
+
+<section id="lobby" class="capa">
+  <div class="lob-marca" id="lobMarca"></div>
+  <h1 class="titulo">Putt<br>perfecto</h1>
+  <p class="bajada">Tu celular es el putter. Escanea el código, agárralo vertical y haz el swing: mientras más rápido, más fuerte le pegas.</p>
+  <div class="lob-fila">
+    <div class="qrbox tarjeta"><div class="esc">Escanea para jugar</div><div class="qr" id="qr"></div><div class="codigo">Código <b id="codigo">····</b></div></div>
+    <ol class="pasos"><li>Escanea y pon tu nombre</li><li>Agarra el celular vertical, como el grip del putter</li><li>Lee la caída y haz el swing como un péndulo</li></ol>
+  </div>
+  <div class="fila" id="fila"></div>
+  <div class="tablero tarjeta lado" id="ranking"></div>
+</section>
+
+<section id="listo" class="capa oculto">
+  <div class="caja tarjeta">
+    <div class="k2">Te toca</div>
+    <h2 id="listoNombre">Jugador</h2>
+    <p>Agarra el celular <b>vertical</b>, como el grip del putter, y toca <b>Empezar</b> en tu pantalla.</p>
+  </div>
+</section>
+
+<div id="hud" class="oculto">
+  <div class="h-sup">
+    <div>
+      <div class="chip-marca" id="chipMarca"></div>
+      <div class="qr-mini" id="qrMini"><div class="qr" id="qr2"></div><div>¿Quieres jugar? Escanea para hacer fila</div></div>
+    </div>
+    <div class="jugador">
+      <div class="nom" id="hNombre"></div>
+      <div class="tot"><b id="hTotal">E</b><span id="hTotalTxt">par</span></div>
+      <div class="tiempo" id="hTiempo"></div>
+    </div>
+  </div>
+  <div class="h-inf">
+    <div class="c-mapa tarjeta"><canvas id="mapa"></canvas><p>Las flechas apuntan hacia donde cae la bola.</p></div>
+    <div class="c-swing tarjeta">
+      <svg viewBox="0 0 200 122" aria-hidden="true">
+        <path d="M35.7 82.6 A100 100 0 0 0 164.3 82.6" fill="none" stroke="#D3E0D8" stroke-width="9" stroke-linecap="round"/>
+        <g id="marcas" stroke="#A9C2B7" stroke-width="2"></g>
+        <g id="hPalo" transform="rotate(0 100 6)">
+          <line x1="100" y1="6" x2="100" y2="101" stroke="#0E3B2E" stroke-width="5" stroke-linecap="round"/>
+          <rect x="84" y="99" width="32" height="12" rx="3" fill="#0E3B2E"/>
+        </g>
+        <circle cx="100" cy="6" r="6" fill="#0E3B2E"/>
+        <circle cx="123.5" cy="104" r="7" fill="#fff" stroke="#0E3B2E" stroke-width="2.5"/>
+      </svg>
+      <div class="est" id="hEst">Esperando</div>
+      <div class="det" id="hDet"></div>
+      <div class="fuerza oculto" id="hFuerza">
+        <div class="barra"><div class="zona" id="hZona"></div><div class="marca" id="hMarcaF"></div></div>
+        <div class="txt"><span id="hFTxt"></span><b id="hFPct"></b></div>
+      </div>
+    </div>
+    <div class="c-hoyo tarjeta">
+      <div><span id="hHoyoDe">Hoyo 1 de 3</span><b class="nomh" id="hHoyoNom"></b></div>
+      <div><span>Distancia</span><b id="hDist"></b></div>
+      <div><span>Desnivel</span><b id="hDesn"></b></div>
+      <div><span>Golpe</span><b id="hGolpe">1</b></div>
+    </div>
+  </div>
+</div>
+<div id="msg"><b id="msgTit"></b><span id="msgSub"></span></div>
+
+<section id="intro" class="tarjeta">
+  <div class="n" id="iNum">1</div>
+  <div><div class="de" id="iDe">Hoyo 1 de 3</div><div class="nom" id="iNom"></div></div>
+  <div class="datos"><div><span>Distancia</span><b id="iDist"></b></div><div><span>Desnivel</span><b id="iDesn"></b></div><div><span>Par</span><b id="iPar">2</b></div></div>
+</section>
+
+<section id="resultado" class="capa oculto">
+  <div class="res">
+    <div class="cab tarjeta">
+      <div class="k2" id="resK">Tu tarjeta</div>
+      <h2 id="resNombre">Jugador</h2>
+      <div class="total"><b id="resTotal">0</b><span id="resTotalTxt"></span></div>
+      <table class="tarjeta-golf" id="resTabla"></table>
+      <div class="pos" id="resPos"></div>
+    </div>
+    <div class="tablero tarjeta" id="resRanking"></div>
+    <div class="sig" id="resSig"></div>
+  </div>
+</section>
+
+<div id="aviso" class="oculto"></div>
+<div class="estado-red" id="estadoRed"><i></i><span>Conectando…</span></div>
+<button id="pc" type="button">Pantalla completa</button>
+
+<script src="../comun/lib/paho-mqtt.min.js?v=2"></script>
+<script src="../comun/lib/qrcode.js?v=2"></script>
+<script src="../comun/util.js?v=2"></script>
+<script src="../comun/conexion.js?v=2"></script>
+<script type="module" src="juego.js?v=1"></script>
+</body>
+</html>
