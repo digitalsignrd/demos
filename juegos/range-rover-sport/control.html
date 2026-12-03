@@ -3,49 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0B0F10">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%2385BB66%22/%3E%3C/svg%3E">
 <title>Maneja el Range Rover Sport · Digital Sign RD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../celular/comun/base.css?v=2">
 <style>
-:root{--acento:#E63946}
-html,body{background:#0B0F10;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
-.titulo{font-style:italic;text-transform:uppercase}
-.titulo span{color:var(--acento)}
-.marca{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#8A958E}
-.marca b{color:#E8ECEA}
+:root{--acento:#FFFFFF;--acento-txt:#000;--crema:#EDE8DF;--azulito:#E3ECF4}
+html,body{background:#000;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+.movil h1{font-weight:300;letter-spacing:.06em}
+.movil p{color:#BDBDBD;font-weight:300}
+.movil p b{color:#fff;font-weight:500}
+.titulo{text-transform:uppercase;font-weight:300;letter-spacing:.1em}
+.titulo span{color:#fff;font-weight:400}
+.marca{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#9A9A9A}
+.marca b{color:#E6E6E6;font-weight:500}
+.logo{width:min(70vw,300px);height:auto;display:block;margin:0 auto}
+.dealer{font-size:10px;letter-spacing:.5em;text-transform:uppercase;color:#9A9A9A;margin-top:8px;padding-left:.5em}
+.campo{background:#0D0D0D;border-color:#2E2E2E;font-weight:400}
+.campo:focus{border-color:#fff}
+.btn{border-radius:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.btn.grande{font-size:20px;border-radius:14px}
+#red{background:#111;color:#fff;border-color:#333}
 form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
-.grande-n{font-size:clamp(72px,24vmin,140px);font-weight:900;line-height:.9;font-style:italic}
-.chip{display:inline-block;background:#16201C;border:1px solid #26302C;border-radius:999px;padding:8px 14px;font-size:14px;color:#C9D1CC}
+.grande-n{font-size:clamp(72px,24vmin,140px);font-weight:200;line-height:.95}
+.chip{display:inline-block;background:#111;border:1px solid #2A2A2A;border-radius:999px;padding:8px 14px;font-size:14px;color:#CFCFCF}
 .cel-guia{width:min(46vmin,200px);height:min(25vmin,108px);border-radius:16px;border:7px solid #F2F5F3;position:relative;margin:26px auto;animation:girar 1.6s ease-in-out infinite}
-.cel-guia::after{content:'';position:absolute;inset:8px;border-radius:7px;background:var(--acento);opacity:.85}
+.cel-guia::after{content:'';position:absolute;inset:8px;border-radius:7px;background:var(--azulito);opacity:.85}
 @keyframes girar{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
 
 /* Manejando */
 #manejando{justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
 .sup{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.dato{background:#121A17;border-radius:14px;padding:8px 14px;text-align:left;min-width:92px}
-.dato span{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8A958E;font-weight:700}
-.dato b{font-size:28px;font-weight:900;line-height:1}
+.dato{background:#111;border:1px solid #222;border-radius:12px;padding:8px 14px;text-align:left;min-width:92px}
+.dato span{display:block;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#9A9A9A;font-weight:400}
+.dato b{font-size:28px;font-weight:300;line-height:1}
 .dato.der{text-align:right}
-#centrar{background:#16201C;color:#C9D1CC;border:1px solid #26302C;border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px}
+#centrar{background:#111;color:#E6E6E6;border:1px solid #333;border-radius:999px;padding:9px 14px;font-weight:500;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 .volante{width:min(52vmin,260px);aspect-ratio:1;transition:transform .05s linear}
-.indicador{width:min(86vw,520px);height:46px;border-radius:999px;background:#121A17;position:relative;overflow:hidden;border:1px solid #26302C}
-.indicador::before{content:'';position:absolute;left:50%;top:8px;bottom:8px;width:2px;background:#2E3A35}
-#punto{position:absolute;top:7px;width:56px;height:30px;margin-left:-28px;left:50%;border-radius:10px;background:var(--acento);box-shadow:0 0 18px var(--acento)}
-.ayuda{font-size:14px;color:#A9B3AD;line-height:1.35}
+.indicador{width:min(86vw,520px);height:46px;border-radius:999px;background:#0D0D0D;position:relative;overflow:hidden;border:1px solid #2A2A2A}
+.indicador::before{content:'';position:absolute;left:50%;top:8px;bottom:8px;width:2px;background:#333}
+#punto{position:absolute;top:7px;width:56px;height:30px;margin-left:-28px;left:50%;border-radius:10px;background:#fff;box-shadow:0 0 18px rgba(227,236,244,.8)}
+.ayuda{font-size:14px;color:#A6A6A6;line-height:1.4}
 .turbo{width:min(86vw,520px)}
-.turbo .barra{height:12px;border-radius:99px;background:#1A2420;overflow:hidden}
-.turbo .barra i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#FFB703,#FB5607)}
-.turbo span{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8A958E;font-weight:700;margin-bottom:6px}
-#manejando.turbo-on .turbo span b{color:#FFB703}
+.turbo .barra{height:10px;border-radius:99px;background:#1A1A1A;overflow:hidden}
+.turbo .barra i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#AEBBC7,#FFFFFF)}
+.turbo span{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#9A9A9A;font-weight:400;margin-bottom:6px}
+#manejando.turbo-on .turbo span b{color:#fff}
 .flechas{display:flex;gap:14px;width:100%;max-width:520px}
-.flechas button{flex:1;height:min(26vh,150px);border:0;border-radius:22px;background:#1A2420;color:#F2F5F3;font-size:46px;font-weight:900;touch-action:none}
-.flechas button.on{background:var(--acento)}
+.flechas button{flex:1;height:min(26vh,150px);border:1px solid #2A2A2A;border-radius:18px;background:#111;color:#F2F2F2;font-size:46px;font-weight:300;touch-action:none}
+.flechas button.on{background:#fff;color:#000}
 @media (orientation:landscape){
   #manejando{flex-direction:row;flex-wrap:wrap;align-content:space-between;justify-content:center}
   .sup{order:0}
@@ -58,7 +68,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 <div id="red" class="oculto"></div>
 
 <section id="entrada" class="movil">
-  <div class="marca"><b>Digital Sign RD</b> · <span class="lblMarca"></span></div>
+  <div><img class="logo" src="logo-blanco.png" alt="Range Rover"><div class="dealer">Autobritánica</div></div>
   <h1 class="titulo">Maneja el<br><span>Range Rover Sport</span></h1>
   <p id="entradaTxt">Tu celular va a ser el volante del Range Rover Sport.</p>
   <form id="formEntrada" autocomplete="off">
@@ -69,7 +79,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 </section>
 
 <section id="espera" class="movil oculto">
-  <div class="marca"><b>Digital Sign RD</b> · <span class="lblMarca"></span></div>
+  <div><img class="logo" src="logo-blanco.png" alt="Range Rover"><div class="dealer">Autobritánica</div></div>
   <h1 id="esperaTit">Estás en la fila</h1>
   <div class="grande-n" id="esperaPos">#1</div>
   <p id="esperaTxt">Ahora mismo está manejando otra persona.</p>
@@ -110,12 +120,12 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 </section>
 
 <section id="fin" class="movil oculto">
-  <div class="marca"><b>Digital Sign RD</b> · <span class="lblMarca"></span></div>
+  <div><img class="logo" src="logo-blanco.png" alt="Range Rover"><div class="dealer">Autobritánica</div></div>
   <h1>¡Buena carrera!</h1>
   <div class="grande-n" id="finPuntos">0</div>
   <p>puntos</p>
   <p class="chip" id="finDet"></p>
-  <h2 id="finPos" style="margin:0;font-size:24px;color:#FFE066"></h2>
+  <h2 id="finPos" style="margin:0;font-size:20px;font-weight:400;letter-spacing:.06em;color:var(--crema)"></h2>
   <button class="btn grande acento" id="otra" type="button">Jugar otra vez</button>
 </section>
 
@@ -128,7 +138,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 var D = DSRD;
 var CODIGO = String(D.param('s', '')).toUpperCase();
 var MARCA = String(D.param('marca', 'Range Rover · Autobritánica')).slice(0, 28);
-var COLOR = D.color(D.param('color', ''), '#A3161F');
+var COLOR = D.color(D.param('color', ''), '#FFFFFF');
 document.documentElement.style.setProperty('--acento', COLOR);
 document.documentElement.style.setProperty('--acento-txt', D.textoSobre(COLOR));
 document.querySelectorAll('.lblMarca').forEach(function (el) { el.textContent = MARCA; });
