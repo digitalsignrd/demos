@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%2385BB66%22/%3E%3C/svg%3E">
-<title>Maneja el Range Rover Sport · Digital Sign RD</title>
+<title>Maneja tu Range Rover · Digital Sign RD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
@@ -28,6 +28,30 @@ html,body{background:#000;touch-action:none;overscroll-behavior:none;user-select
 .btn{border-radius:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 .btn.grande{font-size:20px;border-radius:14px}
 #red{background:#111;color:#fff;border-color:#333}
+#config{justify-content:flex-start;gap:12px;padding-top:max(16px,env(safe-area-inset-top))}
+.logo.chico{width:min(44vw,190px)}
+.paso-k{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#9A9A9A;margin-top:8px}
+#cfgTit{font-size:clamp(24px,7.2vw,32px);margin-top:2px}
+.opciones{width:100%;max-width:460px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#0D0D0D;border:1px solid #2A2A2A;border-radius:14px;padding:10px 12px;color:#F2F2F2;font:inherit}
+.op.on{border-color:#fff;background:#161616;box-shadow:inset 0 0 0 1px #fff}
+.op img{width:46%;flex:none;border-radius:8px;display:block;background:#EEE}
+.op b{display:block;font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:15px}
+.op small{display:block;color:#A6A6A6;font-size:13px;font-weight:300;margin-top:3px;line-height:1.35}
+.op em{display:block;font-style:normal;color:var(--crema);font-size:15px;margin-top:5px;letter-spacing:.04em}
+.op.mot b{text-transform:none;letter-spacing:.08em;font-size:17px}
+.preview{width:100%;border-radius:10px;display:block;background:#EEE}
+.colores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.sw{background:none;border:0;color:#BDBDBD;font:inherit;font-size:11px;letter-spacing:.04em;display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;border-radius:12px;line-height:1.2}
+.sw i{width:54px;height:54px;border-radius:50%;border:3px solid #000;box-shadow:0 0 0 1px #4A4A4A}
+.sw.on{color:#fff}
+.sw.on i{box-shadow:0 0 0 3px #fff}
+.cfg-bot{width:100%;max-width:460px;display:flex;gap:10px}
+.cfg-bot .btn{flex:1;padding:16px 10px;font-size:15px}
+.resumen{font-size:14px;letter-spacing:.06em;color:var(--crema)}
+.resumen b{display:block;color:#fff;font-weight:400;letter-spacing:.22em;text-transform:uppercase;font-size:15px;margin-bottom:3px}
+.enlace{background:none;border:0;color:#BDBDBD;font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;padding:6px}
+.prueba{font-size:14px;color:#DADADA;max-width:320px}
 form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 .grande-n{font-size:clamp(72px,24vmin,140px);font-weight:200;line-height:.95}
 .chip{display:inline-block;background:#111;border:1px solid #2A2A2A;border-radius:999px;padding:8px 14px;font-size:14px;color:#CFCFCF}
@@ -69,8 +93,8 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 
 <section id="entrada" class="movil">
   <div><img class="logo" src="logo-blanco.png" alt="Range Rover"><div class="dealer">Autobritánica</div></div>
-  <h1 class="titulo">Maneja el<br><span>Range Rover Sport</span></h1>
-  <p id="entradaTxt">Tu celular va a ser el volante del Range Rover Sport.</p>
+  <h1 class="titulo">Maneja tu<br><span>Range Rover</span></h1>
+  <p id="entradaTxt">Escoge tu Range Rover o Range Rover Sport, su color y su motorización. Después, tu celular es el guía.</p>
   <form id="formEntrada" autocomplete="off">
     <input id="nombre" class="campo" maxlength="14" placeholder="Tu nombre" enterkeyhint="go" required>
     <button class="btn grande acento" type="submit">¡Entrar!</button>
@@ -87,12 +111,21 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
   <p class="ayuda">Cuando te toque, sostén el celular de lado con las dos manos y gíralo como un guía.</p>
 </section>
 
+<section id="config" class="movil oculto">
+  <div><img class="logo chico" src="logo-blanco.png" alt="Range Rover"><div class="paso-k" id="cfgPasoK">Paso 1 de 3</div></div>
+  <h1 id="cfgTit">Elige tu modelo</h1>
+  <div class="opciones" id="cfgOpc"></div>
+  <div class="cfg-bot"><button class="btn fantasma" id="cfgAtras" type="button">Atrás</button><button class="btn acento" id="cfgSig" type="button">Continuar</button></div>
+</section>
+
 <section id="turno" class="movil oculto">
   <h1 class="titulo">¡Te toca,<br><span id="turnoNombre">tú</span>!</h1>
+  <p class="resumen" id="turnoAuto"></p>
   <div class="cel-guia"></div>
   <p>Sostén el celular <b>de lado</b> con las dos manos.<br>Gíralo como un guía para doblar.</p>
   <button class="btn grande acento" id="arrancar" type="button">¡ARRANCAR!</button>
   <p class="ayuda">Mantén el dedo en la pantalla para usar el <b>TURBO</b>.</p>
+  <button class="enlace" id="cambiar" type="button">Cambiar mi Range Rover</button>
 </section>
 
 <section id="cuenta" class="movil oculto">
@@ -126,12 +159,15 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
   <p>puntos</p>
   <p class="chip" id="finDet"></p>
   <h2 id="finPos" style="margin:0;font-size:20px;font-weight:400;letter-spacing:.06em;color:var(--crema)"></h2>
+  <p class="resumen" id="finAuto"></p>
+  <p class="prueba">Ganes o pierdas, <b>realiza tu prueba de manejo real</b> en Autobritánica.</p>
   <button class="btn grande acento" id="otra" type="button">Jugar otra vez</button>
 </section>
 
 <script src="../../celular/comun/lib/paho-mqtt.min.js?v=2"></script>
 <script src="../../celular/comun/util.js?v=2"></script>
 <script src="../../celular/comun/conexion.js?v=2"></script>
+<script src="modelos.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -143,7 +179,7 @@ document.documentElement.style.setProperty('--acento', COLOR);
 document.documentElement.style.setProperty('--acento-txt', D.textoSobre(COLOR));
 document.querySelectorAll('.lblMarca').forEach(function (el) { el.textContent = MARCA; });
 
-var pantallas = ['entrada', 'espera', 'turno', 'cuenta', 'manejando', 'fin'];
+var pantallas = ['entrada', 'espera', 'config', 'turno', 'cuenta', 'manejando', 'fin'];
 var actual = 'entrada';
 function ver(id) { actual = id; pantallas.forEach(function (p) { D.$('#' + p).classList.toggle('oculto', p !== id); }); }
 function red(txt) { var r = D.$('#red'); r.textContent = txt || ''; r.classList.toggle('oculto', !txt); }
@@ -251,8 +287,17 @@ function alMensaje(m) {
       D.$('#esperaTit').textContent = m.pos === 1 ? '¡Sigues tú!' : 'Estás en la fila';
       D.$('#esperaPos').textContent = '#' + Math.max(1, m.pos);
       D.$('#esperaTxt').textContent = m.juega ? 'Ahora está manejando ' + m.juega + '.' : 'Prepárate, ya casi.';
+    } else if (m.f === 'config') {
+      if (actual !== 'config') {
+        if (m.cfg) cfg = rrSanear(m.cfg);
+        if (cfg.paso === 'listo') cfg.paso = 'modelo';
+        if (actual === 'espera' || actual === 'entrada') { D.vibrar([80, 60, 80]); D.sonido.bien(); }
+        ver('config'); pintarConfig();
+      }
     } else if (m.f === 'turno') {
       if (actual !== 'turno') { D.vibrar([80, 60, 80]); D.sonido.bien(); }
+      if (m.cfg) cfg = rrSanear(m.cfg);
+      D.$('#turnoAuto').innerHTML = '<b>' + RR_MODELOS[cfg.m].nombre + '</b>' + rrColor(cfg).nombre + ' · ' + rrMotor(cfg).nombre;
       ver('turno');
     } else if (m.f === 'cuenta') {
       finCuenta = performance.now() + (m.ms || 3000); ultN = -1; ver('cuenta');
@@ -265,6 +310,7 @@ function alMensaje(m) {
       D.$('#finPuntos').textContent = D.fmt(m.p || 0);
       D.$('#finDet').textContent = (m.m || 0) + (m.m === 1 ? ' moneda · ' : ' monedas · ') + ((m.d || 0) / 1000).toFixed(2).replace('.', ',') + ' km';
       D.$('#finPos').textContent = m.pos ? 'Puesto #' + m.pos + ' de ' + m.total + ' hoy' : '';
+      D.$('#finAuto').innerHTML = m.mod ? '<b>' + D.esc(m.mod) + '</b>' + D.esc(m.col || '') + ' · ' + D.esc(m.mot || '') : '';
     }
   } else if (m.t === 'hud') {
     D.$('#mTiempo').textContent = m.tr;
@@ -298,6 +344,59 @@ D.$('#formEntrada').addEventListener('submit', function (e) {
   D.$('#esperaPos').textContent = '';
   D.$('#esperaTxt').textContent = '';
   conectar(nombre);
+});
+/* ---------- Configurador: modelo → color → motorización (la pantalla lo muestra en grande) ---------- */
+var cfg = rrSanear({});
+function enviarCfg() { if (con) con.enviar({ t: 'cfg', m: cfg.m, c: cfg.c, p: cfg.p, paso: cfg.paso }); }
+function pintarConfig() {
+  var M = RR_MODELOS[cfg.m], i = RR_PASOS.indexOf(cfg.paso), h = '';
+  if (i < 0) i = 0;
+  D.$('#cfgPasoK').textContent = 'Paso ' + (i + 1) + ' de 3';
+  D.$('#cfgAtras').style.visibility = i > 0 ? 'visible' : 'hidden';
+  D.$('#cfgSig').textContent = i < 2 ? 'Continuar' : '¡Listo!';
+  if (cfg.paso === 'modelo') {
+    D.$('#cfgTit').textContent = 'Elige tu modelo';
+    h = RR_ORDEN.map(function (k) {
+      var Mk = RR_MODELOS[k], col = k === cfg.m ? cfg.c : Mk.colores[0].id;
+      return '<button class="op' + (k === cfg.m ? ' on' : '') + '" type="button" data-v="' + k + '"><img src="' + rrFoto({ m: k, c: col }) + '" alt=""><span><b>' + Mk.nombre + '</b><small>' + Mk.lema + '</small></span></button>';
+    }).join('');
+  } else if (cfg.paso === 'color') {
+    D.$('#cfgTit').textContent = 'Elige el color';
+    h = '<img class="preview" src="' + rrFoto(cfg) + '" alt=""><div class="colores">' + M.colores.map(function (x) {
+      return '<button class="sw' + (x.id === cfg.c ? ' on' : '') + '" type="button" data-v="' + x.id + '"><i style="background:' + x.hex + '"></i>' + x.nombre + '</button>';
+    }).join('') + '</div>';
+  } else {
+    D.$('#cfgTit').textContent = 'Elige la motorización';
+    h = M.motores.map(function (x) {
+      return '<button class="op mot' + (x.id === cfg.p ? ' on' : '') + '" type="button" data-v="' + x.id + '"><span><b>' + x.nombre + '</b><small>' + x.tipo + ' · ' + x.detalle + '</small><em>' + x.ps + ' PS</em></span></button>';
+    }).join('');
+  }
+  var caja = D.$('#cfgOpc'), arriba = caja.scrollTop;
+  caja.innerHTML = h;
+  caja.scrollTop = arriba;
+}
+D.$('#cfgOpc').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-v]');
+  if (!b) return;
+  var v = b.getAttribute('data-v'), ant = { m: cfg.m, c: cfg.c, p: cfg.p };
+  if (cfg.paso === 'modelo') cfg = rrSanear({ m: v, c: cfg.c, p: cfg.p, paso: 'modelo' }, ant);
+  else if (cfg.paso === 'color') cfg.c = v;
+  else cfg.p = v;
+  D.vibrar(15);
+  pintarConfig(); enviarCfg();
+});
+D.$('#cfgSig').addEventListener('click', function () {
+  var i = RR_PASOS.indexOf(cfg.paso);
+  cfg.paso = i < 2 ? RR_PASOS[i + 1] : 'listo';
+  if (cfg.paso !== 'listo') { D.$('#cfgOpc').scrollTop = 0; pintarConfig(); }
+  enviarCfg();
+});
+D.$('#cfgAtras').addEventListener('click', function () {
+  var i = RR_PASOS.indexOf(cfg.paso);
+  if (i > 0) { cfg.paso = RR_PASOS[i - 1]; D.$('#cfgOpc').scrollTop = 0; pintarConfig(); enviarCfg(); }
+});
+D.$('#cambiar').addEventListener('click', function () {
+  cfg.paso = 'motor'; ver('config'); pintarConfig(); enviarCfg();
 });
 D.$('#arrancar').addEventListener('click', function () {
   D.sonido.activar();

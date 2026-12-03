@@ -5,8 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Juego interactivo para tótem: maneja el Range Rover Sport con tu celular como volante. Demo de Digital Sign RD para Autobritánica.">
-<title>Maneja el Range Rover Sport · Autobritánica · Digital Sign RD</title>
+<meta name="description" content="Juego interactivo para tótem: configura y maneja tu Range Rover o Range Rover Sport con tu celular como volante. Demo de Digital Sign RD para Autobritánica.">
+<title>Maneja tu Range Rover · Autobritánica · Digital Sign RD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
@@ -18,6 +18,7 @@ html,body{background:#000}
 .k{color:var(--gris)}.k b{color:#fff;font-weight:500}
 #pista{position:fixed;inset:0;width:100%;height:100%;display:block;background:#DCE6EE}
 #velo{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.72) 45%,rgba(0,0,0,.84) 100%);z-index:5}
+body.enfoque #velo{background:rgba(0,0,0,.9)}
 .capa{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:5vmin;z-index:10}
 
 /* Lobby */
@@ -51,7 +52,7 @@ html,body{background:#000}
   .qrbox .qr{width:44vmin}
 }
 
-.titulo{font-size:7.6vmin!important}
+.titulo{font-size:8.6vmin!important}
 @media (orientation:landscape){.titulo{font-size:6.4vmin!important}.foto{width:min(46vmin,520px)}.bajada{font-size:2.8vmin!important}.logo-jmc{height:5vmin}.lob .col-a{gap:1.8vmin}}
 .logo-jmc{height:7vmin;background:#fff;border-radius:1.6vmin;padding:1.2vmin 2.4vmin}
 .marca-rr{display:flex;flex-direction:column;align-items:center;gap:1.6vmin}
@@ -60,7 +61,46 @@ html,body{background:#000}
 @media (orientation:landscape){.marca-rr{align-items:flex-start}.marca-rr img{width:min(44vmin,520px)}.marca-rr small{padding-left:0}}
 .foto{width:min(70vmin,600px);border-radius:.6vmin;box-shadow:0 2vmin 5vmin rgba(0,0,0,.6);display:block}
 .bajada b{display:block;margin-top:1.4vmin;color:var(--crema);font-weight:400;font-size:.78em;letter-spacing:.42em;text-transform:uppercase}
-.res-foto{width:min(64vmin,520px)}
+.res-foto{width:min(64vmin,560px);background:#EEE}
+.foto.duo{width:min(92vmin,1000px);background:#EEE}
+@media (orientation:landscape){.foto.duo{width:min(70vmin,760px)}}
+.res-modelo em{display:block;font-style:normal;font-size:2.5vmin;font-weight:400;letter-spacing:.1em;color:#DADADA;margin-top:.8vmin}
+/* Configurador */
+.cfg{display:flex;flex-direction:column;align-items:center;gap:2.4vmin;width:100%;max-width:1100px}
+.cfg-cab{display:flex;flex-direction:column;align-items:center;gap:1.4vmin}
+.cfg-logo{width:min(44vmin,460px);height:auto;display:block}
+.cfg-cab .k{font-size:2vmin;letter-spacing:.34em}
+.cfg-pasos{list-style:none;margin:.6vmin 0 0;padding:0;display:flex;gap:1.4vmin;counter-reset:p}
+.cfg-pasos li{counter-increment:p;font-size:1.9vmin;letter-spacing:.26em;text-transform:uppercase;color:#7A7A7A;padding:1vmin 2.2vmin;border:1px solid #2E2E2E;border-radius:99px;font-weight:400}
+.cfg-pasos li::before{content:counter(p) '\00a0\00a0'}
+.cfg-pasos li.hecho{color:#CFCFCF;border-color:#5A5A5A}
+.cfg-pasos li.on{color:#000;background:#fff;border-color:#fff}
+.cfg-modelos{display:flex;flex-direction:column;gap:2.4vmin;width:min(84vmin,900px)}
+.cfg-mod{position:relative;border-radius:.8vmin;overflow:hidden;outline:.35vmin solid transparent;outline-offset:.6vmin;opacity:.42;transition:opacity .25s,outline-color .25s,transform .25s;background:#EEE}
+.cfg-mod img{display:block;width:100%;height:auto}
+.cfg-mod div{position:absolute;left:0;right:0;bottom:0;padding:2vmin 2.6vmin;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.78));text-align:left}
+.cfg-mod b{display:block;color:#fff;font-weight:400;font-size:3.2vmin;letter-spacing:.24em;text-transform:uppercase}
+.cfg-mod span{display:block;color:#E0E0E0;font-weight:300;font-size:2.2vmin;margin-top:.4vmin}
+.cfg-mod.on{opacity:1;outline-color:#fff;transform:scale(1.015)}
+.cfg-auto{width:min(90vmin,960px);border-radius:.8vmin;overflow:hidden;box-shadow:0 2vmin 5vmin rgba(0,0,0,.6);background:#EEE}
+.cfg-auto img{display:block;width:100%;height:auto}
+.cfg-titulo{font-size:4.4vmin;font-weight:300;letter-spacing:.24em;text-transform:uppercase;color:#fff;text-align:center;padding-left:.24em}
+.cfg-sub{font-size:2.6vmin;font-weight:300;letter-spacing:.12em;color:var(--crema);text-align:center;min-height:3.4vmin}
+.cfg-colores{display:flex;gap:2.4vmin;flex-wrap:wrap;justify-content:center}
+.cfg-colores i{display:block;width:7.4vmin;height:7.4vmin;border-radius:50%;border:.5vmin solid #000;box-shadow:0 0 0 .25vmin rgba(255,255,255,.28);transition:box-shadow .2s,transform .2s}
+.cfg-colores i.on{box-shadow:0 0 0 .55vmin #fff;transform:scale(1.12)}
+.cfg-motores{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin;width:min(86vmin,920px)}
+.cfg-motores div{border:1px solid rgba(255,255,255,.2);border-radius:.8vmin;padding:1.8vmin 2.2vmin;text-align:left;opacity:.45;transition:opacity .2s,border-color .2s}
+.cfg-motores div.on{opacity:1;border-color:#fff;background:rgba(255,255,255,.08)}
+.cfg-motores b{display:block;font-size:3.4vmin;font-weight:400;letter-spacing:.06em}
+.cfg-motores span{display:block;font-size:2vmin;color:#BDBDBD;font-weight:300;margin-top:.3vmin}
+.cfg-motores em{display:block;font-style:normal;font-size:2.5vmin;color:var(--crema);margin-top:.8vmin;letter-spacing:.06em}
+.cfg-ayuda{margin:0;font-size:2.3vmin;font-weight:300;color:var(--gris);letter-spacing:.08em}
+@media (orientation:landscape){.cfg{gap:1.6vmin}.cfg-modelos{flex-direction:row;width:min(150vmin,1400px)}.cfg-auto{width:min(84vmin,820px)}.cfg-logo{width:min(30vmin,380px)}.cfg-motores{grid-template-columns:repeat(4,1fr);width:min(150vmin,1400px)}}
+.listo-foto{width:min(64vmin,620px);margin:2.4vmin auto 1.6vmin;background:#EEE}
+.listo-auto{font-size:2.7vmin;font-weight:300;letter-spacing:.08em;color:var(--crema);margin-bottom:2.4vmin}
+.listo-auto b{display:block;font-size:3.6vmin;font-weight:400;letter-spacing:.24em;text-transform:uppercase;color:#fff;margin-bottom:.6vmin}
+@media (orientation:landscape){#listo .cel{display:none}.listo-foto{width:min(52vmin,560px);margin:1.4vmin auto 1vmin}.res-foto{width:min(40vmin,440px)}#listo h2{font-size:8vmin}}
 .res-modelo{font-size:3.4vmin;font-weight:300;color:#fff;text-align:center}.res-modelo b{display:block;color:#fff;font-weight:400;letter-spacing:.3em;text-transform:uppercase}
 .res-modelo span{display:block;font-size:2.5vmin;color:var(--crema);font-weight:300;margin-top:1vmin;letter-spacing:.04em}
 /* Le toca a alguien */
@@ -121,10 +161,10 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
     <div class="col-a">
       <div class="k cab"><b>Digital Sign RD</b> · <span class="lblMarca"></span></div>
       <div class="marca-rr"><img src="logo-blanco.png" alt="Range Rover"><small>Autobritánica</small></div>
-      <img class="foto" src="hero.jpg" alt="Range Rover Sport" onerror="this.remove()">
-      <h1 class="titulo"><small>Maneja el</small>Range Rover<br>Sport</h1>
-      <p class="bajada">Ponte al volante del Range Rover Sport. Escanea el código y tu celular es el guía. <b>Elegante y deportivo.</b></p>
-      <ol class="pasos"><li><i>1</i>Escanea</li><li><i>2</i>Pon tu nombre</li><li><i>3</i>Gira el celular como el guía</li></ol>
+      <img class="foto duo" src="duo.jpg" alt="Range Rover y Range Rover Sport" onerror="this.remove()">
+      <h1 class="titulo"><small>Maneja tu</small>Range Rover</h1>
+      <p class="bajada">Escoge entre Range Rover y Range Rover Sport, su color y su motorización. Después, tu celular es el guía. <b>Elegante y deportivo.</b></p>
+      <ol class="pasos"><li><i>1</i>Escanea</li><li><i>2</i>Configura tu Range Rover</li><li><i>3</i>Gira el celular como el guía</li></ol>
     </div>
     <div class="col-b">
       <div class="qrbox"><div class="qr" id="qr"></div><div class="codigo">Código <b id="codigo">····</b></div></div>
@@ -134,11 +174,27 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
   </div>
 </section>
 
+<section id="config" class="capa oculto">
+  <div class="cfg">
+    <div class="cfg-cab"><img class="cfg-logo" src="logo-blanco.png" alt="Range Rover"><div class="k">Configura tu Range Rover · <b id="cfgNombre">Jugador</b></div></div>
+    <ol class="cfg-pasos" id="cfgPasos"><li data-p="modelo">Modelo</li><li data-p="color">Color</li><li data-p="motor">Motorización</li></ol>
+    <div class="cfg-modelos" id="cfgModelos"></div>
+    <div class="cfg-auto" id="cfgAuto"><img id="cfgFoto" src="duo.jpg" alt=""></div>
+    <div class="cfg-titulo" id="cfgTitulo"></div>
+    <div class="cfg-sub" id="cfgSub"></div>
+    <div class="cfg-colores" id="cfgColores"></div>
+    <div class="cfg-motores" id="cfgMotores"></div>
+    <p class="cfg-ayuda" id="cfgAyuda">Elige en tu celular</p>
+  </div>
+</section>
+
 <section id="listo" class="capa oculto">
   <div>
     <div class="k"><b>¡Te toca!</b></div>
     <h2 id="listoNombre">Jugador</h2>
-    <p>Estás al volante del <b>Range Rover Sport</b>.<br>Agarra el celular de lado, como el guía,<br>y toca <b>ARRANCAR</b> en tu pantalla.</p>
+    <img class="foto listo-foto" id="listoFoto" src="duo.jpg" alt="">
+    <div class="listo-auto" id="listoAuto"></div>
+    <p>Agarra el celular de lado, como el guía,<br>y toca <b>ARRANCAR</b> en tu pantalla.</p>
     <div class="cel"></div>
   </div>
 </section>
@@ -163,8 +219,8 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
     <h2 id="resNombre">Jugador</h2>
     <div class="res-pts"><b id="resPuntos">0</b><span>puntos</span></div>
     <div class="res-det" id="resDet"></div>
-    <img class="foto res-foto" src="hero.jpg" alt="Range Rover Sport" onerror="this.remove()">
-    <div class="res-modelo"><b>Range Rover Sport</b><span>Ganes o pierdas, realiza tu prueba de manejo real en Autobritánica.</span></div>
+    <img class="foto res-foto" id="resFoto" src="duo.jpg" alt="">
+    <div class="res-modelo"><b id="resModelo">Range Rover</b><em id="resConfig"></em><span>Ganes o pierdas, realiza tu prueba de manejo real en Autobritánica.</span></div>
     <div class="res-pos" id="resPos"></div>
     <div class="ranking" id="resRanking"></div>
     <div class="res-sig" id="resSig"></div>
@@ -179,6 +235,7 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
 <script src="../../celular/comun/lib/qrcode.js?v=2"></script>
 <script src="../../celular/comun/util.js?v=2"></script>
 <script src="../../celular/comun/conexion.js?v=2"></script>
+<script src="modelos.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -191,7 +248,10 @@ var MARCA = String(D.param('marca', 'RANGE ROVER')).toUpperCase().slice(0, 24);
 var COLOR = D.color(D.param('color', ''), '#FFFFFF');
 var TIEMPO = Math.round(D.num('tiempo', 60, 20, 300));
 var LOGO = D.param('logo', '') || 'logo-blanco.png';
-var rearImg = new Image(); rearImg.src = 'rear.png';
+var traseras = {};
+function imgTrasera(c) { var u = rrTrasera(c); if (!traseras[u]) { traseras[u] = new Image(); traseras[u].src = u; } return traseras[u]; }
+var rearImg = imgTrasera({ m: 'rr', c: 'santorini-black' });
+var POT = 1, TURBO_REND = 1;   // según la motorización escogida
 document.documentElement.style.setProperty('--marca', COLOR);
 document.querySelectorAll('.lblMarca').forEach(function (el) { el.textContent = MARCA; });
 var logoImg = null;
@@ -662,11 +722,11 @@ function update(dt) {
   playerX += dxs * steer * SENS;
   playerX -= dxs * spct * pSeg.curve * CENTRI;
 
-  if (modo === 'jugador' && turboPress && turbo > 0.02) { turboOn = true; turbo = Math.max(0, turbo - dt * 0.42); }
-  else { turboOn = false; turbo = Math.min(1, turbo + dt * 0.12); }
-  var tope = modo === 'auto' ? MAX * 0.72 : MAX * (turboOn ? 1.35 : 1);
+  if (modo === 'jugador' && turboPress && turbo > 0.02) { turboOn = true; turbo = Math.max(0, turbo - dt * 0.42 / TURBO_REND); }
+  else { turboOn = false; turbo = Math.min(1, turbo + dt * 0.12 * TURBO_REND); }
+  var tope = modo === 'auto' ? MAX * 0.72 : MAX * POT * (turboOn ? 1.35 : 1);
   if (modo === 'parar') speed = Math.max(0, speed + DECEL * 2.5 * dt);
-  else if (speed < tope) speed = Math.min(tope, speed + ACCEL * dt * (turboOn ? 1.8 : 1));
+  else if (speed < tope) speed = Math.min(tope, speed + ACCEL * (modo === 'jugador' ? POT : 1) * dt * (turboOn ? 1.8 : 1));
   else speed = Math.max(tope, speed + DECEL * dt);
 
   if (playerX < -1 || playerX > 1) {
@@ -690,11 +750,11 @@ function update(dt) {
       var mo = pSeg.sprites[m];
       if (mo.tipo === 'moneda' && !mo.tomada && overlap(playerX, PLAYER_W, mo.offset, 0.34)) { mo.tomada = true; tomarMoneda(); }
     }
-    metros += (speed / MAX) * 210 / 3.6 * dt;
+    metros += (speed / MAX) * 180 / 3.6 * dt;
     puntos = monedas * 50 + Math.floor(metros / 10);
   }
   playerX = clamp(playerX, -2.3, 2.3);
-  speed = clamp(speed, 0, MAX * 1.35);
+  speed = clamp(speed, 0, MAX * 1.35 * POT);
   frenando = speed < velAntes - 1 || modo === 'parar';
   skyOffset = increase(skyOffset, 0.001 * pSeg.curve * (position - antes) / SEG, 1);
   hillOffset = increase(hillOffset, 0.002 * pSeg.curve * (position - antes) / SEG, 1);
@@ -712,7 +772,9 @@ function tomarMoneda() {
 }
 
 /* ===================== FLUJO DEL JUEGO Y TURNOS ===================== */
-var fase = 'lobby';            // lobby | listo | cuenta | carrera | pausa | resultado
+var fase = 'lobby';            // lobby | config | listo | cuenta | carrera | pausa | resultado
+var configs = {};               // lo que escogió cada jugador (modelo, color, motorización)
+function cfgDe(id) { return configs[id] || (configs[id] = rrSanear({})); }
 var activo = null, cola = [], resultados = {};
 var tFase = 0, tCuentaFin = 0, finCarrera = 0, tPausa = 0, ultimoHud = 0, ultimoHudDom = 0, ultimoN = -1;
 
@@ -737,7 +799,8 @@ function conectado(id) { var j = sala.jugador(id); return !!(j && j.conectado); 
 function nombreDe(id) { var j = sala.jugador(id); return j ? j.nombre : 'Jugador'; }
 
 function mostrar(id) {
-  ['lobby', 'listo', 'resultado'].forEach(function (x) { D.$('#' + x).classList.toggle('oculto', x !== id); });
+  ['lobby', 'config', 'listo', 'resultado'].forEach(function (x) { D.$('#' + x).classList.toggle('oculto', x !== id); });
+  document.body.classList.toggle('enfoque', id === 'config' || id === 'listo');
   D.$('#velo').classList.toggle('oculto', !id);
   var corriendo = fase === 'cuenta' || fase === 'carrera' || fase === 'pausa';
   D.$('#hud').classList.toggle('oculto', !corriendo);
@@ -755,7 +818,8 @@ function enviarEstado(j) {
   if (!j || !j.conectado) return;
   var id = j.id;
   if (id === activo) {
-    if (fase === 'listo') sala.enviar(id, { t: 'estado', f: 'turno' });
+    if (fase === 'config') sala.enviar(id, { t: 'estado', f: 'config', cfg: cfgDe(id) });
+    else if (fase === 'listo') sala.enviar(id, { t: 'estado', f: 'turno', cfg: cfgDe(id) });
     else if (fase === 'cuenta') sala.enviar(id, { t: 'estado', f: 'cuenta', ms: Math.max(0, tCuentaFin - Date.now()) });
     else if (fase === 'carrera' || fase === 'pausa') sala.enviar(id, { t: 'estado', f: 'manejando', tr: Math.ceil((finCarrera - Date.now()) / 1000) });
     else if (fase === 'resultado' && resultados[id]) sala.enviar(id, Object.assign({ t: 'estado', f: 'fin' }, resultados[id]));
@@ -772,8 +836,54 @@ function avanzar() {
   while (cola.length && !conectado(cola[0])) cola.shift();
   if (!cola.length) { activo = null; modo = 'auto'; mostrar('lobby'); pintarRanking(D.$('#ranking')); actualizarTodos(); return; }
   activo = cola[0];
+  fase = 'config'; tFase = Date.now(); modo = 'parar';
+  cfgDe(activo).paso = 'modelo';
+  D.$('#cfgNombre').textContent = nombreDe(activo);
+  pintarConfig();
+  mostrar('config');
+  actualizarTodos();
+}
+/* --- Configurador en la pantalla: el jugador escoge en su celular y aquí se ve en grande --- */
+function pintarConfig() {
+  var c = cfgDe(activo), M = RR_MODELOS[c.m], i = RR_PASOS.indexOf(c.paso);
+  D.$('#cfgPasos').querySelectorAll('li').forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('hecho', k < i); });
+  var enModelo = c.paso === 'modelo';
+  D.$('#cfgModelos').classList.toggle('oculto', !enModelo);
+  D.$('#cfgAuto').classList.toggle('oculto', enModelo);
+  D.$('#cfgColores').classList.toggle('oculto', c.paso !== 'color');
+  D.$('#cfgMotores').classList.toggle('oculto', c.paso !== 'motor');
+  if (enModelo) {
+    D.$('#cfgModelos').innerHTML = RR_ORDEN.map(function (k) {
+      var Mk = RR_MODELOS[k], col = k === c.m ? c.c : Mk.colores[0].id;
+      return '<div class="cfg-mod' + (k === c.m ? ' on' : '') + '"><img src="' + rrFoto({ m: k, c: col }) + '" alt=""><div><b>' + Mk.nombre + '</b><span>' + Mk.lema + '</span></div></div>';
+    }).join('');
+    D.$('#cfgTitulo').textContent = M.nombre;
+    D.$('#cfgSub').textContent = M.lema;
+    D.$('#cfgAyuda').textContent = 'Elige el modelo en tu celular';
+  } else {
+    var foto = rrFoto(c);
+    if (D.$('#cfgFoto').getAttribute('src') !== foto) D.$('#cfgFoto').setAttribute('src', foto);
+    imgTrasera(c);   // la deja lista para la carrera
+    var col = rrColor(c), mot = rrMotor(c);
+    D.$('#cfgTitulo').textContent = M.nombre;
+    if (c.paso === 'color') {
+      D.$('#cfgSub').textContent = col.nombre;
+      D.$('#cfgColores').innerHTML = M.colores.map(function (x) { return '<i class="' + (x.id === c.c ? 'on' : '') + '" style="background:' + x.hex + '" title="' + x.nombre + '"></i>'; }).join('');
+      D.$('#cfgAyuda').textContent = 'Elige el color en tu celular';
+    } else {
+      D.$('#cfgSub').textContent = col.nombre + ' · ' + mot.nombre + ' · ' + mot.ps + ' PS';
+      D.$('#cfgMotores').innerHTML = M.motores.map(function (x) { return '<div class="' + (x.id === c.p ? 'on' : '') + '"><b>' + x.nombre + '</b><span>' + x.tipo + ' · ' + x.detalle + '</span><em>' + x.ps + ' PS</em></div>'; }).join('');
+      D.$('#cfgAyuda').textContent = 'Elige la motorización en tu celular';
+    }
+  }
+}
+function irAListo() {
+  var c = cfgDe(activo), M = RR_MODELOS[c.m], col = rrColor(c), mot = rrMotor(c);
+  c.paso = 'listo';
   fase = 'listo'; tFase = Date.now(); modo = 'parar';
   D.$('#listoNombre').textContent = nombreDe(activo);
+  D.$('#listoFoto').src = rrFoto(c);
+  D.$('#listoAuto').innerHTML = '<b>' + M.nombre + '</b>' + col.nombre + ' · ' + mot.nombre + ' · ' + mot.ps + ' PS';
   mostrar('listo');
   actualizarTodos();
 }
@@ -781,13 +891,19 @@ function iniciarCuenta() {
   fase = 'cuenta'; tCuentaFin = Date.now() + 3000; modo = 'parar'; ultimoN = -1;
   monedas = 0; metros = 0; puntos = 0; turbo = 1; steer = 0; steerTarget = 0; turboPress = false;
   playerX = 0; reiniciarMonedas();
+  var cf = cfgDe(activo), mt = rrMotor(cf);
+  rearImg = imgTrasera(cf); POT = mt.vel; TURBO_REND = mt.turbo;
   D.$('#hNombre').textContent = nombreDe(activo);
   mostrar(null); D.$('#cuenta').classList.remove('oculto');
   actualizarTodos();
 }
 function terminar() {
   var nombre = nombreDe(activo), r = guardarRanking(nombre, puntos);
-  resultados[activo] = { p: puntos, pos: r.pos, total: r.total, m: monedas, d: Math.round(metros) };
+  var cf = cfgDe(activo), Mf = RR_MODELOS[cf.m], colf = rrColor(cf), motf = rrMotor(cf);
+  resultados[activo] = { p: puntos, pos: r.pos, total: r.total, m: monedas, d: Math.round(metros), mod: Mf.nombre, col: colf.nombre, mot: motf.nombre };
+  D.$('#resFoto').src = rrFoto(cf);
+  D.$('#resModelo').textContent = Mf.nombre;
+  D.$('#resConfig').textContent = colf.nombre + ' · ' + motf.nombre + ' · ' + motf.ps + ' PS';
   cola = cola.filter(function (x) { return x !== activo; });
   fase = 'resultado'; tFase = Date.now(); modo = 'parar'; turboPress = false; aviso('');
   D.$('#resNombre').textContent = nombre;
@@ -809,7 +925,10 @@ function perderTurno() {
 }
 
 function logica(ahora) {
-  if (fase === 'listo') {
+  if (fase === 'config') {
+    if (!conectado(activo) && ahora - tFase > 12000) perderTurno();
+    else if (ahora - tFase > 45000) irAListo();   // sin tocar nada: sigue con lo que tenga escogido
+  } else if (fase === 'listo') {
     if (ahora - tFase > 30000 || (!conectado(activo) && ahora - tFase > 12000)) perderTurno();
   } else if (fase === 'cuenta') {
     var n = Math.ceil((tCuentaFin - ahora) / 1000);
@@ -849,7 +968,7 @@ function hud(ahora) {
   D.$('#hTiempo').textContent = tr;
   D.$('#hTiempoBox').classList.toggle('alerta', fase === 'carrera' && tr <= 10);
   D.$('#hPuntos').textContent = D.fmt(puntos);
-  D.$('#hVel').textContent = Math.round(speed / MAX * 210);
+  D.$('#hVel').textContent = Math.round(speed / MAX * 180);
   D.$('#hTurbo').style.width = Math.round(turbo * 100) + '%';
 }
 
@@ -877,6 +996,13 @@ var sala = D.crearSala({
   alMensaje: function (j, m) {
     if (m.t === 'g') {
       if (j.id === activo) { steerTarget = clamp(+m.s || 0, -1, 1); turboPress = !!m.tb; }
+    } else if (m.t === 'cfg') {
+      if (j.id === activo && (fase === 'config' || fase === 'listo')) {
+        var ant = cfgDe(j.id), nueva = rrSanear(m, ant);
+        configs[j.id] = nueva; tFase = Date.now();
+        if (nueva.paso === 'listo') irAListo();
+        else { if (fase !== 'config') { fase = 'config'; mostrar('config'); actualizarTodos(); } pintarConfig(); }
+      }
     } else if (m.t === 'arrancar') {
       if (j.id === activo && fase === 'listo') iniciarCuenta();
     } else if (m.t === 'otra') {
@@ -886,7 +1012,7 @@ var sala = D.crearSala({
       if (fase === 'lobby') avanzar(); else actualizarTodos();
     } else if (m.t === 'salir') {
       cola = cola.filter(function (x) { return x !== j.id; });
-      if (j.id === activo && fase === 'listo') perderTurno(); else actualizarTodos();
+      if (j.id === activo && (fase === 'listo' || fase === 'config')) perderTurno(); else actualizarTodos();
     }
   }
 });
