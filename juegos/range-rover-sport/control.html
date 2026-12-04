@@ -149,7 +149,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
   <div class="indicador"><div id="punto"></div></div>
   <div class="flechas oculto" id="flechas"><button id="izq" type="button" aria-label="Izquierda">◀</button><button id="der" type="button" aria-label="Derecha">▶</button></div>
   <div class="turbo"><span><b>Turbo</b><em id="turboTxt" style="font-style:normal">Mantén el dedo en la pantalla</em></span><div class="barra"><i id="turboBar"></i></div></div>
-  <p class="ayuda" id="ayudaGiro">Gira el celular como un guía. Si el carro se va solo para un lado, toca <b>Centrar</b>.</p>
+  <p class="ayuda" id="ayudaGiro">Inclina el celular como un guía para cambiar de carril. Al enderezarlo, el carro sigue derecho en su carril. Si se va para un lado, toca <b>Centrar</b>.</p>
 </section>
 
 <section id="fin" class="movil oculto">
@@ -167,7 +167,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 <script src="../../celular/comun/lib/paho-mqtt.min.js?v=2"></script>
 <script src="../../celular/comun/util.js?v=2"></script>
 <script src="../../celular/comun/conexion.js?v=3"></script>
-<script src="modelos.js?v=1"></script>
+<script src="modelos.js?v=2"></script>
 <script>
 (function () {
 'use strict';
@@ -221,7 +221,7 @@ var flecha = 0, teclaIzq = false, teclaDer = false;
 function usarFlechas(si) {
   D.$('#flechas').classList.toggle('oculto', !si);
   D.$('#volante').classList.toggle('oculto', si);
-  D.$('#ayudaGiro').innerHTML = si ? 'Mantén presionadas las flechas para doblar.' : 'Gira el celular como un guía. Si el carro se va solo para un lado, toca <b>Centrar</b>.';
+  D.$('#ayudaGiro').innerHTML = si ? 'Mantén presionada una flecha para cambiar de carril.' : 'Inclina el celular como un guía para cambiar de carril. Al enderezarlo, el carro sigue derecho en su carril. Si se va para un lado, toca <b>Centrar</b>.';
 }
 function botonFlecha(el, dir) {
   function on(e) { e.preventDefault(); e.stopPropagation(); flecha = dir; el.classList.add('on'); }
@@ -257,12 +257,15 @@ function valorGiro() {
   if (!D.$('#flechas').classList.contains('oculto')) return flecha;
   if (angFilt === null) return 0;
   if (angBase === null) angBase = angFilt;
-  var d = difAng(angFilt, angBase), z = 3, max = 36;
+  // zona muerta de 5° y giro completo a 42°: un pulso tembloroso no mueve el carro
+  var d = difAng(angFilt, angBase), z = 5, max = 42;
   // si lo sostiene muy torcido por más de 1.2 s, probablemente cambió de agarre: re-centrar
   if (Math.abs(d) > 75) { if (!extremoDesde) extremoDesde = performance.now(); else if (performance.now() - extremoDesde > 1200) { centrar(); return 0; } }
   else extremoDesde = 0;
   var v = Math.abs(d) < z ? 0 : (Math.abs(d) - z) * Math.sign(d) / (max - z);
-  return Math.max(-1, Math.min(1, v));
+  v = Math.max(-1, Math.min(1, v));
+  // curva suave: poco giro cerca del centro para corregir fino, giro completo al inclinarlo bastante
+  return Math.sign(v) * (0.4 * Math.abs(v) + 0.6 * v * v);
 }
 
 /* ---------- Conexión ---------- */

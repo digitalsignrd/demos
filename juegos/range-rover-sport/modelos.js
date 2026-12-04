@@ -62,5 +62,5 @@ function rrSanear(c, anterior) {
 }
 function rrColor(c) { var M = RR_MODELOS[c.m]; for (var i = 0; i < M.colores.length; i++) if (M.colores[i].id === c.c) return M.colores[i]; return M.colores[0]; }
 function rrMotor(c) { var M = RR_MODELOS[c.m]; for (var i = 0; i < M.motores.length; i++) if (M.motores[i].id === c.p) return M.motores[i]; return M.motores[0]; }
-function rrFoto(c) { return 'autos/' + c.m + '-' + c.c + '.jpg'; }
+function rrFoto(c) { return 'autos/' + c.m + '-' + c.c + '.jpg?v=2'; }
 function rrTrasera(c) { return 'autos/trasera-' + c.m + '-' + c.c + '.webp'; }
