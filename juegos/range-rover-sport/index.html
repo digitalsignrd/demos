@@ -149,7 +149,10 @@ body.enfoque #velo{background:rgba(0,0,0,.9)}
 
 #aviso{position:fixed;left:50%;top:16vmin;transform:translateX(-50%);z-index:20;background:#0E0E0E;color:#fff;border:1px solid #3A3A3A;font-size:2.8vmin;font-weight:400;padding:1.6vmin 3.4vmin;border-radius:99px;white-space:nowrap}
 body.corriendo #pc,body.corriendo .estado-red{display:none}
-#pc{position:fixed;right:12px;bottom:10px;z-index:40;font:inherit;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#BDBDBD;background:rgba(0,0,0,.5);border:1px solid #333;border-radius:999px;padding:8px 14px}
+#pc{position:fixed;right:12px;bottom:10px;z-index:40;color:#BDBDBD;background:rgba(0,0,0,.5);border:1px solid #333;border-radius:10px;padding:8px;line-height:0;cursor:pointer}
+.btn-inicio{margin-top:2.2vmin;font:inherit;font-size:2.6vmin;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#000;background:#fff;border:0;border-radius:999px;padding:1.8vmin 5.4vmin;cursor:pointer}
+.btn-inicio:active{transform:scale(.97)}
+.res-vuelve{font-size:2vmin;font-weight:300;color:var(--gris);margin-top:1vmin;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -224,12 +227,14 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
     <div class="res-pos" id="resPos"></div>
     <div class="ranking" id="resRanking"></div>
     <div class="res-sig" id="resSig"></div>
+    <button class="btn-inicio" id="resInicio" type="button">Volver al inicio</button>
+    <div class="res-vuelve" id="resVuelve"></div>
   </div>
 </section>
 
 <div id="aviso" class="oculto"></div>
 <div class="estado-red" id="estadoRed"><i></i><span>Conectando…</span></div>
-<button id="pc" type="button">Pantalla completa</button>
+<button id="pc" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 
 <script src="../../celular/comun/lib/paho-mqtt.min.js?v=2"></script>
 <script src="../../celular/comun/lib/qrcode.js?v=2"></script>
@@ -269,8 +274,14 @@ var CENTRI = 0.28, SENS = 1.25;
 // y choques que solo frenan. ?dificil=1 vuelve al manejo original.
 var FACIL = D.param('dificil', '') !== '1';
 var inmune = 0;
+// Paisaje: ciudad por defecto (pedido de Autobritánica: edificios, aceras, faroles y skyline en vez de campo).
+// ?paisaje=campo vuelve a los cipreses y las montañas.
+var CIUDAD = D.param('paisaje', '') !== 'campo';
 var CARRO_W = 760, PLAYER_W = CARRO_W / ROAD_W;
 var COL = { grass1: '#5F7253', grass2: '#596B4D', rumble1: '#FFFFFF', rumble2: '#1C1C1C', road1: '#3D3E41', road2: '#38393C', lane: '#F2F2F2', fog: '#E7E5E0' };
+if (CIUDAD) { COL.grass1 = '#A2A5A8'; COL.grass2 = '#9B9EA1'; COL.fog = '#E2E5E8'; }
+var ACERA = ['#C6C8CA', '#BEC0C2'];
+var EDIFICIOS = CIUDAD ? crearEdificios() : [];
 var TRAFICO = ['#F4F1EA', '#2F3640', '#24364F', '#C9CCD1', '#8D99AE', '#1B1B1B', '#3D4B40', '#6E6A64', '#E1DCD2'];
 
 var segments = [], trackLength = 0, cars = [];
@@ -280,6 +291,7 @@ var skyOffset = 0, hillOffset = 0, farOffset = 0;
 var shake = 0, frenando = false, modo = 'auto', autoCarril = 0, autoT = 0;
 var monedas = 0, metros = 0, puntos = 0;
 var montLejos = perfil(48, 3), montCerca = perfil(64, 5), nubes = [];
+var skyLejos = ciudadPerfil(0.3, 1), skyCerca = ciudadPerfil(0.22, 1);
 for (var i = 0; i < 7; i++) nubes.push({ x: Math.random(), y: 0.12 + Math.random() * 0.45, s: 0.6 + Math.random() * 0.8 });
 
 function lerp(a, b, p) { return a + (b - a) * p; }
@@ -319,9 +331,9 @@ function addRoad(enter, hold, leave, curve, hill) {
   for (n = 0; n < hold; n++) addSegment(curve, easeInOut(startY, endY, (enter + n) / total));
   for (n = 0; n < leave; n++) addSegment(easeInOut(curve, 0, n / leave), easeInOut(startY, endY, (enter + hold + n) / total));
 }
-function sprite(n, tipo, offset, ancho, alto, choque) {
+function sprite(n, tipo, offset, ancho, alto, choque, v) {
   if (n < 0 || n >= segments.length) return;
-  segments[n].sprites.push({ tipo: tipo, offset: offset, ancho: ancho, alto: alto, choque: choque || 0, tomada: false, fase: Math.random() * 6 });
+  segments[n].sprites.push({ tipo: tipo, offset: offset, ancho: ancho, alto: alto, choque: choque || 0, tomada: false, fase: Math.random() * 6, v: v || 0 });
 }
 function construirPista() {
   segments = [];
@@ -336,13 +348,30 @@ function construirPista() {
   trackLength = segments.length * SEG;
 
   var n, lado;
-  for (n = 12; n < segments.length; n += 7) {
-    lado = (n / 7) % 2 < 1 ? -1 : 1;
-    sprite(n, 'palma', lado * (1.45 + Math.random() * 0.7), 1100, 2300, 260);
-    if (Math.random() < 0.55) sprite(n + 3, 'palma', -lado * (1.5 + Math.random() * 0.9), 1000, 2100, 240);
-    if (Math.random() < 0.5) sprite(n + 2, 'arbusto', (Math.random() < 0.5 ? -1 : 1) * (1.3 + Math.random() * 1.2), 800, 480, 0);
+  if (CIUDAD) {
+    // Ciudad: vallas, edificios a los dos lados (sin tapar las vallas), faroles y árboles en la acera.
+    // Todo queda a más de 1.36 del centro, fuera del alcance del carro con el manejo asistido.
+    var vallas = [];
+    for (n = 40, lado = 1; n < segments.length - 30; n += 95, lado = -lado) { sprite(n, 'valla', lado * 1.9, 2300, 1650, 1400); vallas.push({ n: n, lado: lado }); }
+    [-1, 1].forEach(function (ld) {
+      for (var k = ld > 0 ? 11 : 8; k < segments.length; k += 5 + Math.floor(Math.random() * 3)) {
+        if (vallas.some(function (v) { return v.lado === ld && Math.abs(v.n - k) < 6; }) || Math.random() < 0.1) continue;
+        var vi = Math.floor(Math.random() * EDIFICIOS.length), e = EDIFICIOS[vi];
+        var ancho = (e.ancho > 230 ? 2600 : 2000) + Math.random() * 700, alto = ancho * e.alto / e.ancho;
+        sprite(k, 'edificio', ld * (1.5 + ancho / ROAD_W / 2 + Math.random() * 0.35), ancho, alto, ancho, vi);
+      }
+      for (var f = ld > 0 ? 19 : 12; f < segments.length; f += 14) sprite(f, 'farol', ld * 1.38, 520, 2100, 100);
+      for (var a = ld > 0 ? 26 : 19; a < segments.length; a += 28) sprite(a, 'arbol', ld * 1.42, 950, 1500, 150);
+    });
+  } else {
+    for (n = 12; n < segments.length; n += 7) {
+      lado = (n / 7) % 2 < 1 ? -1 : 1;
+      sprite(n, 'palma', lado * (1.45 + Math.random() * 0.7), 1100, 2300, 260);
+      if (Math.random() < 0.55) sprite(n + 3, 'palma', -lado * (1.5 + Math.random() * 0.9), 1000, 2100, 240);
+      if (Math.random() < 0.5) sprite(n + 2, 'arbusto', (Math.random() < 0.5 ? -1 : 1) * (1.3 + Math.random() * 1.2), 800, 480, 0);
+    }
+    for (n = 40, lado = 1; n < segments.length - 30; n += 95, lado = -lado) sprite(n, 'valla', lado * 1.85, 2300, 1650, 1400);
   }
-  for (n = 40, lado = 1; n < segments.length - 30; n += 95, lado = -lado) sprite(n, 'valla', lado * 1.85, 2300, 1650, 1400);
   // Monedas: filas de 5 en un carril
   for (n = 60; n < segments.length - 40; n += 46) {
     var carril = [-2 / 3, 0, 2 / 3][Math.floor(Math.random() * 3)];
@@ -414,9 +443,104 @@ function fondo() {
     var x = ((((c.x - skyOffset * 0.5) % 1) + 1) % 1) * (W + m * 0.6) - m * 0.3, y = HORIZ * c.y, r = m * 0.045 * c.s;
     elipse(x, y, r * 2.2, r * 0.8); elipse(x - r, y + r * 0.2, r * 1.2, r * 0.7); elipse(x + r * 1.1, y + r * 0.1, r * 1.3, r * 0.75);
   });
-  capa(montLejos, '#A3B1BD', farOffset, HORIZ, H * 0.13);
-  capa(montCerca, '#6F7E73', hillOffset, HORIZ, H * 0.06);
+  if (CIUDAD) {
+    capaCiudad(skyLejos, '#BAC4CE', farOffset, HORIZ, H * 0.17, false);
+    capaCiudad(skyCerca, '#8F9AA5', hillOffset, HORIZ, H * 0.09, true);
+  } else {
+    capa(montLejos, '#A3B1BD', farOffset, HORIZ, H * 0.13);
+    capa(montCerca, '#6F7E73', hillOffset, HORIZ, H * 0.06);
+  }
   ctx.fillStyle = COL.grass1; ctx.fillRect(0, HORIZ, W, H - HORIZ);
+}
+/* --- Ciudad: skyline de fondo y edificios pintados una sola vez --- */
+function ciudadPerfil(hmin, hmax) {
+  var t = [], x = 0;
+  while (x < 1) {
+    var w = 0.016 + Math.random() * 0.042;
+    t.push({ x: x, w: w, h: hmin + Math.random() * (hmax - hmin), a: Math.random() < 0.22, e: Math.random() < 0.3 });
+    x += w * (0.78 + Math.random() * 0.5);
+  }
+  return t;
+}
+function capaCiudad(torres, color, offset, base, alto, lineas) {
+  var L = Math.max(W, H) * 1.6, x0 = -(((offset % 1) + 1) % 1) * L;
+  for (var rep = 0; x0 + rep * L < W; rep++) {
+    for (var i = 0; i < torres.length; i++) {
+      var t = torres[i], x = x0 + rep * L + t.x * L, w = t.w * L, h = t.h * alto;
+      if (x > W || x + w < 0) continue;
+      ctx.fillStyle = color; ctx.fillRect(x, base - h, w + 1, h + 1);
+      if (t.e) ctx.fillRect(x + w * 0.18, base - h - alto * 0.07, w * 0.64, alto * 0.07 + 1);
+      if (t.a) ctx.fillRect(x + w * 0.48, base - h - alto * (t.e ? 0.21 : 0.14), Math.max(1, w * 0.05), alto * 0.14 + 1);
+      if (lineas && w > 8) {
+        ctx.fillStyle = 'rgba(255,255,255,.11)';
+        for (var y = base - h + alto * 0.05; y < base - 3; y += alto * 0.07) ctx.fillRect(x + w * 0.14, y, w * 0.72, Math.max(1, alto * 0.014));
+      }
+    }
+  }
+}
+function crearEdificios() {
+  var tipos = [
+    { ancho: 160, alto: 560, tipo: 'vidrio', color: '#A7B6C3' },
+    { ancho: 200, alto: 440, tipo: 'grilla', color: '#E7E4DE' },
+    { ancho: 180, alto: 500, tipo: 'franjas', color: '#3A3E43' },
+    { ancho: 200, alto: 520, tipo: 'cintas', color: '#D5CFC3' },
+    { ancho: 220, alto: 380, tipo: 'grilla', color: '#8F9398' },
+    { ancho: 260, alto: 230, tipo: 'comercial', color: '#CDC8BF' }
+  ];
+  return tipos.map(function (s) {
+    var c = document.createElement('canvas'); c.width = s.ancho; c.height = s.alto;
+    pintarEdificio(c.getContext('2d'), s); s.img = c; return s;
+  });
+}
+function pintarEdificio(g, s) {
+  var w = s.ancho, h = s.alto, piso = Math.round(h * (s.tipo === 'comercial' ? 0.24 : 0.09)), techo = Math.round(h * 0.035);
+  var gr = g.createLinearGradient(0, 0, w, 0);
+  gr.addColorStop(0, tono(s.color, 0.1)); gr.addColorStop(1, tono(s.color, -0.14));
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = tono(s.color, -0.28); g.fillRect(0, 0, w, techo);
+  var top = techo + 8, bot = h - piso - 10, x, y;
+  if (s.tipo === 'vidrio') {
+    var vg = g.createLinearGradient(0, 0, w, h); vg.addColorStop(0, '#C9D5DF'); vg.addColorStop(0.5, '#93A4B3'); vg.addColorStop(1, '#6F8191');
+    g.fillStyle = vg; g.fillRect(6, top, w - 12, bot - top);
+    g.fillStyle = 'rgba(40,52,64,.55)'; for (x = 6; x < w - 6; x += 13) g.fillRect(x, top, 2, bot - top);
+    g.fillStyle = 'rgba(255,255,255,.28)'; for (y = top; y < bot; y += 17) g.fillRect(6, y, w - 12, 2);
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(6, top + (bot - top) * 0.55); g.lineTo(w * 0.6, top); g.lineTo(w * 0.85, top); g.lineTo(6, top + (bot - top) * 0.85); g.closePath(); g.fill();
+  } else if (s.tipo === 'grilla') {
+    for (y = top; y + 18 < bot; y += 30) for (x = 12; x + 16 < w - 8; x += 26) {
+      g.fillStyle = Math.random() < 0.18 ? '#E9EEF2' : '#2D3338'; g.fillRect(x, y, 16, 20);
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, y, 16, 3);
+    }
+  } else if (s.tipo === 'franjas') {
+    for (x = 12; x + 6 < w - 8; x += 18) { g.fillStyle = '#C3CDD6'; g.fillRect(x, top, 7, bot - top); }
+    g.fillStyle = 'rgba(0,0,0,.35)'; for (y = top + 22; y < bot; y += 28) g.fillRect(8, y, w - 16, 3);
+  } else if (s.tipo === 'cintas') {
+    for (y = top + 6; y + 12 < bot; y += 28) { g.fillStyle = '#30373D'; g.fillRect(8, y, w - 16, 14); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(8, y, w - 16, 2); }
+  } else {
+    for (y = top + 4; y + 26 < bot; y += 40) for (x = 12; x + 50 < w - 8; x += 62) { g.fillStyle = '#2F363C'; g.fillRect(x, y, 50, 28); }
+  }
+  g.fillStyle = tono(s.color, -0.32); g.fillRect(0, h - piso - 5, w, 5);
+  g.fillStyle = '#25282B'; g.fillRect(0, h - piso, w, piso);
+  g.fillStyle = '#56606A'; for (x = 5; x + 18 < w - 4; x += 24) g.fillRect(x, h - piso + 5, 18, piso - 9);
+  g.fillStyle = 'rgba(255,240,215,.35)'; g.fillRect(w * 0.42, h - piso + 5, w * 0.16, piso - 5);
+}
+function edificio(cx, by, w, h, v) {
+  var e = EDIFICIOS[v] || EDIFICIOS[0];
+  if (e) ctx.drawImage(e.img, cx - w / 2, by - h, w, h);
+}
+function farol(cx, by, w, h, lado) {
+  var pw = Math.max(1, w * 0.07), brazo = -lado * w * 0.85, cabX = cx + brazo;
+  ctx.fillStyle = '#1B1B1B';
+  ctx.fillRect(cx - pw / 2, by - h, pw, h);
+  ctx.fillRect(Math.min(cx, cabX), by - h, Math.abs(brazo), Math.max(1, pw * 0.7));
+  ctx.fillRect(cabX - w * 0.2, by - h, w * 0.4, Math.max(1, h * 0.03));
+  ctx.fillStyle = '#FFF3DA'; ctx.fillRect(cabX - w * 0.16, by - h + h * 0.03, w * 0.32, Math.max(1, h * 0.012));
+  ctx.fillRect(cx - pw * 1.4, by - h * 0.06, pw * 2.8, h * 0.06);
+}
+function arbol(cx, by, w, h) {
+  ctx.fillStyle = '#8D9196'; ctx.fillRect(cx - w * 0.2, by - h * 0.07, w * 0.4, h * 0.07);
+  ctx.fillStyle = '#3B342D'; ctx.fillRect(cx - w * 0.035, by - h * 0.5, w * 0.07, h * 0.44);
+  ctx.fillStyle = '#46564A'; elipse(cx - w * 0.16, by - h * 0.62, w * 0.3, h * 0.2); elipse(cx + w * 0.17, by - h * 0.6, w * 0.3, h * 0.2);
+  ctx.fillStyle = '#536557'; elipse(cx, by - h * 0.74, w * 0.34, h * 0.24);
 }
 function tramo(seg, maxy) {
   var a = seg.p1.screen, b = seg.p2.screen, dark = seg.dark;
@@ -426,6 +550,11 @@ function tramo(seg, maxy) {
   ctx.fillRect(0, b.y, W, a.y - b.y);
   var r1 = a.w / Math.max(6, 2 * LANES), r2 = b.w / Math.max(6, 2 * LANES), rum = dark ? COL.rumble2 : COL.rumble1;
   var ay = a.y + 1;
+  if (CIUDAD) {   // acera clara entre el bordillo y los edificios
+    var s1 = a.w * 0.3, s2 = b.w * 0.3, ac = dark ? ACERA[1] : ACERA[0];
+    poly(a.x - a.w - r1 - s1, ay, a.x - a.w - r1, ay, b.x - b.w - r2, b.y, b.x - b.w - r2 - s2, b.y, ac);
+    poly(a.x + a.w + r1 + s1, ay, a.x + a.w + r1, ay, b.x + b.w + r2, b.y, b.x + b.w + r2 + s2, b.y, ac);
+  }
   poly(a.x - a.w - r1, ay, a.x - a.w, ay, b.x - b.w, b.y, b.x - b.w - r2, b.y, rum);
   poly(a.x + a.w + r1, ay, a.x + a.w, ay, b.x + b.w, b.y, b.x + b.w + r2, b.y, rum);
   poly(a.x - a.w, ay, a.x + a.w, ay, b.x + b.w, b.y, b.x - b.w, b.y, dark ? COL.road2 : COL.road1);
@@ -532,7 +661,10 @@ function moneda(cx, by, w, t) {
 function dibujarSprite(sp, x, y, sc, t) {
   var w = sp.ancho * sc * S, h = sp.alto * sc * S;
   if (w < 1.2) return;
-  if (sp.tipo === 'palma') palma(x, y, w, h, Math.sign(sp.offset));
+  if (sp.tipo === 'edificio') edificio(x, y, w, h, sp.v);
+  else if (sp.tipo === 'farol') farol(x, y, w, h, Math.sign(sp.offset));
+  else if (sp.tipo === 'arbol') arbol(x, y, w, h);
+  else if (sp.tipo === 'palma') palma(x, y, w, h, Math.sign(sp.offset));
   else if (sp.tipo === 'valla') valla(x, y, w, h);
   else if (sp.tipo === 'arbusto') arbusto(x, y, w, h);
   else if (sp.tipo === 'moneda') moneda(x, y, w, t + sp.fase);
@@ -973,7 +1105,8 @@ function logica(ahora) {
     } else if (ahora - tPausa > 15000) terminar();
     else aviso('Reconectando con ' + nombreDe(activo) + '… ' + Math.ceil((15000 - (ahora - tPausa)) / 1000));
   } else if (fase === 'resultado') {
-    if (ahora - tFase > 9000) { activo = null; fase = 'lobby'; modo = 'auto'; avanzar(); }
+    if (ahora - tFase > 9000) volverAlInicio();
+    else D.$('#resVuelve').textContent = 'Vuelve solo en ' + Math.ceil((9000 - (ahora - tFase)) / 1000) + ' s';
   }
   if ((fase === 'carrera' || fase === 'pausa') && ahora - ultimoHud > 300 && activo) {
     ultimoHud = ahora;
@@ -1063,6 +1196,13 @@ pc.addEventListener('click', function () {
 });
 document.addEventListener('fullscreenchange', function () { pc.classList.toggle('oculto', !!document.fullscreenElement); });
 if (D.param('kiosk', '') !== '') pc.classList.add('oculto');
+
+// Botón "Volver al inicio" de la pantalla de resultados: no espera los 9 s y deja pasar al siguiente jugador
+function volverAlInicio() {
+  if (fase !== 'resultado') return;
+  activo = null; fase = 'lobby'; modo = 'auto'; avanzar();
+}
+D.$('#resInicio').addEventListener('click', volverAlInicio);
 })();
 </script>
 </body>

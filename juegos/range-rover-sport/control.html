@@ -162,6 +162,8 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
   <p class="resumen" id="finAuto"></p>
   <p class="prueba">Ganes o pierdas, <b>realiza tu prueba de manejo real</b> en Autobritánica.</p>
   <button class="btn grande acento" id="otra" type="button">Jugar otra vez</button>
+  <button class="btn fantasma" id="inicio" type="button">Volver al inicio</button>
+  <p class="ayuda" style="margin-top:-6px">Para que juegue otra persona con su nombre.</p>
 </section>
 
 <script src="../../celular/comun/lib/paho-mqtt.min.js?v=2"></script>
@@ -404,6 +406,12 @@ D.$('#cambiar').addEventListener('click', function () {
 D.$('#arrancar').addEventListener('click', function () {
   D.sonido.activar();
   if (con) con.enviar({ t: 'arrancar' });
+});
+// Nuevo jugador en este mismo celular: sale de la sala, olvida esta identidad y vuelve a la pantalla del nombre
+D.$('#inicio').addEventListener('click', function () {
+  try { if (con) { con.enviar({ t: 'salir' }); if (con.cerrar) con.cerrar(); } } catch (e) {}
+  try { sessionStorage.removeItem('dsrd_id'); localStorage.removeItem('dsrd_nombre'); } catch (e) {}
+  setTimeout(function () { location.reload(); }, 200);
 });
 D.$('#otra').addEventListener('click', function () {
   if (con) con.enviar({ t: 'otra' });
