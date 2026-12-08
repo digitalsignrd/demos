@@ -70,7 +70,7 @@ body.enfoque #velo{background:rgba(0,0,0,.9)}
 .cfg-cab{display:flex;flex-direction:column;align-items:center;gap:1.4vmin}
 .cfg-logo{width:min(44vmin,460px);height:auto;display:block}
 .cfg-cab .k{font-size:2vmin;letter-spacing:.34em}
-.cfg-logo.sport{width:min(62vmin,640px)}
+.cfg-logo.sport{width:min(47.8vmin,500px)}   /* logo oficial en dos líneas: RANGE ROVER del mismo tamaño que en el logo del Range Rover */
 #lobby .cab{display:none}   /* arriba solo va el logo de Range Rover (pedido de Autobritánica, 8 dic) */
 .titulo.titulo-exp{font-size:6.6vmin!important;letter-spacing:.05em;white-space:nowrap}
 .titulo.titulo-exp small{font-size:.56em;letter-spacing:.42em}
@@ -80,7 +80,7 @@ body.enfoque #velo{background:rgba(0,0,0,.9)}
   .bajada{font-size:3.3vmin;max-width:86vmin}
   .qrbox .qr{width:33vmin}
 }
-@media (orientation:landscape){.titulo.titulo-exp{font-size:5.4vmin!important}.cfg-logo.sport{width:min(42vmin,520px)}}
+@media (orientation:landscape){.titulo.titulo-exp{font-size:5.4vmin!important}.cfg-logo.sport{width:min(32.6vmin,412px)}}
 .cfg-pasos{list-style:none;margin:.6vmin 0 0;padding:0;display:flex;gap:1.4vmin;counter-reset:p}
 .cfg-pasos li{counter-increment:p;font-size:1.9vmin;letter-spacing:.26em;text-transform:uppercase;color:#7A7A7A;padding:1vmin 2.2vmin;border:1px solid #2E2E2E;border-radius:99px;font-weight:400}
 .cfg-pasos li::before{content:counter(p) '\00a0\00a0'}
@@ -100,14 +100,14 @@ body.enfoque #velo{background:rgba(0,0,0,.9)}
 .cfg-colores{display:flex;gap:2.4vmin;flex-wrap:wrap;justify-content:center}
 .cfg-colores i{display:block;width:7.4vmin;height:7.4vmin;border-radius:50%;border:.5vmin solid #000;box-shadow:0 0 0 .25vmin rgba(255,255,255,.28);transition:box-shadow .2s,transform .2s}
 .cfg-colores i.on{box-shadow:0 0 0 .55vmin #fff;transform:scale(1.12)}
-.cfg-motores{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin;width:min(86vmin,920px)}
+.cfg-motores{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:1.6vmin;width:min(86vmin,920px)}   /* --n = motorizaciones del modelo (todas en una fila) */
 .cfg-motores div{border:1px solid rgba(255,255,255,.2);border-radius:.8vmin;padding:1.8vmin 2.2vmin;text-align:left;opacity:.45;transition:opacity .2s,border-color .2s}
 .cfg-motores div.on{opacity:1;border-color:#fff;background:rgba(255,255,255,.08)}
 .cfg-motores b{display:block;font-size:3.4vmin;font-weight:400;letter-spacing:.06em}
 .cfg-motores span{display:block;font-size:2vmin;color:#BDBDBD;font-weight:300;margin-top:.3vmin}
 .cfg-motores em{display:block;font-style:normal;font-size:2.5vmin;color:var(--crema);margin-top:.8vmin;letter-spacing:.06em}
 .cfg-ayuda{margin:0;font-size:2.3vmin;font-weight:300;color:var(--gris);letter-spacing:.08em}
-@media (orientation:landscape){.cfg{gap:1.6vmin}.cfg-modelos{flex-direction:row;width:min(150vmin,1400px)}.cfg-auto{width:min(84vmin,820px)}.cfg-logo{width:min(30vmin,380px)}.cfg-motores{grid-template-columns:repeat(4,1fr);width:min(150vmin,1400px)}}
+@media (orientation:landscape){.cfg{gap:1.6vmin}.cfg-modelos{flex-direction:row;width:min(150vmin,1400px)}.cfg-auto{width:min(66vmin,640px)}.cfg-logo{width:min(30vmin,380px)}.cfg-motores{width:min(calc(var(--n,2) * 40vmin),calc(var(--n,2) * 380px))}}
 .listo-foto{width:min(64vmin,620px);margin:2.4vmin auto 1.6vmin;background:#EEE}
 .listo-auto{font-size:2.7vmin;font-weight:300;letter-spacing:.08em;color:var(--crema);margin-bottom:2.4vmin}
 .listo-auto b{display:block;font-size:3.6vmin;font-weight:400;letter-spacing:.24em;text-transform:uppercase;color:#fff;margin-bottom:.6vmin}
@@ -323,7 +323,7 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
 <script src="../../celular/comun/lib/qrcode.js?v=2"></script>
 <script src="../../celular/comun/util.js?v=2"></script>
 <script src="../../celular/comun/conexion.js?v=3"></script>
-<script src="modelos.js?v=3"></script>
+<script src="modelos.js?v=4"></script>
 <script>
 (function () {
 'use strict';
@@ -1117,6 +1117,7 @@ function pintarConfig() {
       D.$('#cfgAyuda').textContent = 'Elige el color en tu celular';
     } else {
       D.$('#cfgSub').textContent = col.nombre + ' · ' + mot.nombre + ' · ' + mot.ps + ' PS';
+      D.$('#cfgMotores').style.setProperty('--n', M.motores.length);
       D.$('#cfgMotores').innerHTML = M.motores.map(function (x) { return '<div class="' + (x.id === c.p ? 'on' : '') + '"><b>' + x.nombre + '</b><span>' + x.tipo + ' · ' + x.detalle + '</span><em>' + x.ps + ' PS</em></div>'; }).join('');
       D.$('#cfgAyuda').textContent = 'Elige la motorización en tu celular';
     }

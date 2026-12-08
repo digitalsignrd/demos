@@ -27,14 +27,12 @@ var RR_MODELOS = {
   rrs: {
     nombre: 'Range Rover Sport',
     lema: 'Deportividad y elegancia en perfecto equilibrio.',
-    logo: 'logo-sport-blanco.png',
+    logo: 'logo-sport-blanco.png?v=2',   // logo oficial que mandó Autobritánica (8 dic)
     // aros 22" Style 5127 Satin Dark Grey
     colores: RR_COLORES,
-    motores: [
-      { id: 'p400', nombre: 'P400', tipo: 'Mild Hybrid', detalle: '3.0 L · 6 cilindros', ps: 400, vel: 1.00, turbo: 1.00 },
-      { id: 'p550e', nombre: 'P550e', tipo: 'Híbrido enchufable', detalle: '3.0 L + motor eléctrico', ps: 550, vel: 1.04, turbo: 1.45 },
-      { id: 'p530', nombre: 'P530', tipo: 'V8 biturbo', detalle: '4.4 L · V8', ps: 530, vel: 1.07, turbo: 1.10 },
-      { id: 'p635', nombre: 'SV P635', tipo: 'V8 biturbo · SV', detalle: '4.4 L · V8', ps: 635, vel: 1.12, turbo: 1.15 }
+    motores: [   // las que mandó Autobritánica para el Sport (8 dic)
+      { id: 'p360', nombre: 'P360', tipo: 'Gasolina Mild Hybrid', detalle: '3.0 L · 6 cilindros', ps: 360, vel: 1.00, turbo: 1.00 },
+      { id: 'p460e', nombre: 'P460e', tipo: 'Gasolina híbrido enchufable', detalle: '3.0 L + motor eléctrico', ps: 460, vel: 1.05, turbo: 1.45 }
     ]
   }
 };
@@ -48,10 +46,10 @@ function rrSanear(c, anterior) {
   var col = M.colores.some(function (x) { return x.id === c.c; }) ? c.c : M.colores[0].id;
   var mot = c.p;
   if (!M.motores.some(function (x) { return x.id === mot; })) {
-    // al cambiar de modelo se conserva la misma posición en la lista (p. ej. SV ↔ SV)
+    // al cambiar de modelo se conserva la misma posición en la lista (sin pasarse del final)
     var i = -1;
     if (anterior && RR_MODELOS[anterior.m]) RR_MODELOS[anterior.m].motores.forEach(function (x, k) { if (x.id === c.p) i = k; });
-    mot = M.motores[Math.max(0, i)].id;
+    mot = M.motores[Math.min(M.motores.length - 1, Math.max(0, i))].id;
   }
   var paso = RR_PASOS.concat('listo').indexOf(c.paso) >= 0 ? c.paso : 'modelo';
   return { m: m, c: col, p: mot, paso: paso };
