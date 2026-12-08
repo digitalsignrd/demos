@@ -70,6 +70,17 @@ body.enfoque #velo{background:rgba(0,0,0,.9)}
 .cfg-cab{display:flex;flex-direction:column;align-items:center;gap:1.4vmin}
 .cfg-logo{width:min(44vmin,460px);height:auto;display:block}
 .cfg-cab .k{font-size:2vmin;letter-spacing:.34em}
+.cfg-logo.sport{width:min(62vmin,640px)}
+#lobby .cab{display:none}   /* arriba solo va el logo de Range Rover (pedido de Autobritánica, 8 dic) */
+.titulo.titulo-exp{font-size:6.6vmin!important;letter-spacing:.05em;white-space:nowrap}
+.titulo.titulo-exp small{font-size:.56em;letter-spacing:.42em}
+@media (orientation:portrait){
+  .lob .col-a{gap:2.2vmin}
+  .foto.duo{width:min(86vmin,1000px)}
+  .bajada{font-size:3.3vmin;max-width:86vmin}
+  .qrbox .qr{width:33vmin}
+}
+@media (orientation:landscape){.titulo.titulo-exp{font-size:5.4vmin!important}.cfg-logo.sport{width:min(42vmin,520px)}}
 .cfg-pasos{list-style:none;margin:.6vmin 0 0;padding:0;display:flex;gap:1.4vmin;counter-reset:p}
 .cfg-pasos li{counter-increment:p;font-size:1.9vmin;letter-spacing:.26em;text-transform:uppercase;color:#7A7A7A;padding:1vmin 2.2vmin;border:1px solid #2E2E2E;border-radius:99px;font-weight:400}
 .cfg-pasos li::before{content:counter(p) '\00a0\00a0'}
@@ -195,10 +206,10 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
   <div class="lob">
     <div class="col-a">
       <div class="k cab"><b>Digital Sign RD</b> · <span class="lblMarca"></span></div>
-      <div class="marca-rr" id="logoAdmin"><img src="logo-blanco.png" alt="Range Rover" draggable="false"><small>Autobritánica</small></div>
-      <img class="foto duo" src="duo.jpg?v=2" alt="Range Rover y Range Rover Sport" onerror="this.remove()">
-      <h1 class="titulo"><small>Maneja tu</small>Range Rover</h1>
-      <p class="bajada">Escoge entre Range Rover y Range Rover Sport, su color y su motorización. Después, tu celular es el guía. <b>Elegante y deportivo.</b></p>
+      <div class="marca-rr" id="logoAdmin"><img src="logo-blanco.png" alt="Range Rover" draggable="false"></div>
+      <img class="foto duo" src="portada.jpg?v=1" alt="Range Rover y Range Rover Sport" onerror="this.remove()">
+      <h1 class="titulo titulo-exp"><small>La experiencia</small>está en tus manos</h1>
+      <p class="bajada">Selecciona tu modelo Range Rover, personaliza su color y motorización y vive una experiencia de conducción virtual desde tu celular.</p>
       <ol class="pasos"><li><i>1</i>Escanea</li><li><i>2</i>Configura tu Range Rover</li><li><i>3</i>Gira el celular como el guía</li></ol>
     </div>
     <div class="col-b">
@@ -214,7 +225,7 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
     <div class="cfg-cab"><img class="cfg-logo" src="logo-blanco.png" alt="Range Rover"><div class="k">Configura tu Range Rover · <b id="cfgNombre">Jugador</b></div></div>
     <ol class="cfg-pasos" id="cfgPasos"><li data-p="modelo">Modelo</li><li data-p="color">Color</li><li data-p="motor">Motorización</li></ol>
     <div class="cfg-modelos" id="cfgModelos"></div>
-    <div class="cfg-auto" id="cfgAuto"><img id="cfgFoto" src="duo.jpg?v=2" alt=""></div>
+    <div class="cfg-auto" id="cfgAuto"><img id="cfgFoto" src="portada.jpg?v=1" alt=""></div>
     <div class="cfg-titulo" id="cfgTitulo"></div>
     <div class="cfg-sub" id="cfgSub"></div>
     <div class="cfg-colores" id="cfgColores"></div>
@@ -227,7 +238,7 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
   <div>
     <div class="k"><b>¡Te toca!</b></div>
     <h2 id="listoNombre">Jugador</h2>
-    <img class="foto listo-foto" id="listoFoto" src="duo.jpg?v=2" alt="">
+    <img class="foto listo-foto" id="listoFoto" src="portada.jpg?v=1" alt="">
     <div class="listo-auto" id="listoAuto"></div>
     <p>Agarra el celular de lado, como el guía,<br>y toca <b>ARRANCAR</b> en tu pantalla.</p>
     <div class="cel"></div>
@@ -254,7 +265,7 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
     <h2 id="resNombre">Jugador</h2>
     <div class="res-pts"><b id="resPuntos">0</b><span>puntos</span></div>
     <div class="res-det" id="resDet"></div>
-    <img class="foto res-foto" id="resFoto" src="duo.jpg?v=2" alt="">
+    <img class="foto res-foto" id="resFoto" src="portada.jpg?v=1" alt="">
     <div class="res-modelo"><b id="resModelo">Range Rover</b><em id="resConfig"></em><span>Ganes o pierdas, realiza tu prueba de manejo real en Autobritánica.</span></div>
     <div class="res-pos" id="resPos"></div>
     <div class="ranking" id="resRanking"></div>
@@ -312,7 +323,7 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
 <script src="../../celular/comun/lib/qrcode.js?v=2"></script>
 <script src="../../celular/comun/util.js?v=2"></script>
 <script src="../../celular/comun/conexion.js?v=3"></script>
-<script src="modelos.js?v=2"></script>
+<script src="modelos.js?v=3"></script>
 <script>
 (function () {
 'use strict';
@@ -327,7 +338,7 @@ var TIEMPO = Math.round(D.num('tiempo', 60, 20, 300));
 var LOGO = D.param('logo', '') || 'logo-blanco.png';
 var traseras = {};
 function imgTrasera(c) { var u = rrTrasera(c); if (!traseras[u]) { traseras[u] = new Image(); traseras[u].src = u; } return traseras[u]; }
-var rearImg = imgTrasera({ m: 'rr', c: 'santorini-black' });
+var rearImg = imgTrasera({ m: 'rr', c: 'santorini-black' }), rearModelo = 'rr';
 var POT = 1, TURBO_REND = 1;   // según la motorización escogida
 document.documentElement.style.setProperty('--marca', COLOR);
 document.querySelectorAll('.lblMarca').forEach(function (el) { el.textContent = MARCA; });
@@ -802,14 +813,17 @@ function render(t) {
 
 /* --- Range Rover Sport visto desde atrás (cámara de persecución) --- */
 function rangeRover(cx, by, pw) {
-  var w = pw * 1.6, img = rearImg;
+  var w = pw * (rearModelo === 'rr' ? 1.73 : 1.6), img = rearImg;   // la vista del Range Rover lleva más margen por los retrovisores
   var h = img.naturalWidth ? w * img.naturalHeight / img.naturalWidth : w * 0.88;
   ctx.fillStyle = 'rgba(0,0,0,.45)'; elipse(cx, by - h * 0.02, w * 0.5, h * 0.06);
   ctx.save(); ctx.translate(cx, by); ctx.rotate(steer * 0.05);
   if (img.complete && img.naturalWidth) ctx.drawImage(img, -w / 2, -h, w, h);
   if (frenando || turboOn) {
     ctx.fillStyle = frenando ? 'rgba(255,40,40,.45)' : 'rgba(255,183,3,.0)';
-    if (frenando) { elipse(-w * 0.33, -h * 0.6, w * 0.13, h * 0.035); elipse(w * 0.33, -h * 0.6, w * 0.13, h * 0.035); }
+    if (frenando) {
+      if (rearModelo === 'rr') { elipse(-w * 0.4, -h * 0.47, w * 0.016, h * 0.15); elipse(w * 0.4, -h * 0.47, w * 0.016, h * 0.15); }
+      else { elipse(-w * 0.33, -h * 0.6, w * 0.13, h * 0.035); elipse(w * 0.33, -h * 0.6, w * 0.13, h * 0.035); }
+    }
   }
   if (turboOn) {
     var fl = h * (0.06 + Math.random() * 0.05);
@@ -1067,6 +1081,12 @@ function avanzar() {
   actualizarTodos();
 }
 /* --- Configurador en la pantalla: el jugador escoge en su celular y aquí se ve en grande --- */
+function logoModelo(m) {
+  var img = D.$('.cfg-logo'), src = rrLogo({ m: m });
+  if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+  img.classList.toggle('sport', m === 'rrs');
+  img.alt = m === 'rrs' ? 'Range Rover Sport' : 'Range Rover';
+}
 function pintarConfig() {
   var c = cfgDe(activo), M = RR_MODELOS[c.m], i = RR_PASOS.indexOf(c.paso);
   D.$('#cfgPasos').querySelectorAll('li').forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('hecho', k < i); });
@@ -1083,9 +1103,11 @@ function pintarConfig() {
     D.$('#cfgTitulo').textContent = M.nombre;
     D.$('#cfgSub').textContent = M.lema;
     D.$('#cfgAyuda').textContent = 'Elige el modelo en tu celular';
+    logoModelo('rr');
   } else {
     var foto = rrFoto(c);
     if (D.$('#cfgFoto').getAttribute('src') !== foto) D.$('#cfgFoto').setAttribute('src', foto);
+    logoModelo(c.m);
     imgTrasera(c);   // la deja lista para la carrera
     var col = rrColor(c), mot = rrMotor(c);
     D.$('#cfgTitulo').textContent = M.nombre;
@@ -1115,7 +1137,7 @@ function iniciarCuenta() {
   monedas = 0; metros = 0; puntos = 0; turbo = 1; steer = 0; steerTarget = 0; turboPress = false; inmune = 0;
   playerX = 0; reiniciarMonedas();
   var cf = cfgDe(activo), mt = rrMotor(cf);
-  rearImg = imgTrasera(cf); POT = mt.vel; TURBO_REND = mt.turbo;
+  rearImg = imgTrasera(cf); rearModelo = cf.m; POT = mt.vel; TURBO_REND = mt.turbo;
   D.$('#hNombre').textContent = nombreDe(activo);
   mostrar(null); D.$('#cuenta').classList.remove('oculto');
   actualizarTodos();

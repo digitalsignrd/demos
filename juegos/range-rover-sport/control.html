@@ -30,6 +30,7 @@ html,body{background:#000;touch-action:none;overscroll-behavior:none;user-select
 #red{background:#111;color:#fff;border-color:#333}
 #config{justify-content:flex-start;gap:12px;padding-top:max(16px,env(safe-area-inset-top))}
 .logo.chico{width:min(44vw,190px)}
+.logo.chico.sport{width:min(64vw,280px)}
 .paso-k{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#9A9A9A;margin-top:8px}
 #cfgTit{font-size:clamp(24px,7.2vw,32px);margin-top:2px}
 .opciones{width:100%;max-width:460px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
@@ -103,7 +104,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 <div id="red" class="oculto"></div>
 
 <section id="entrada" class="movil">
-  <div><img class="logo" src="logo-blanco.png" alt="Range Rover"><div class="dealer">Autobritánica</div></div>
+  <div><img class="logo" src="logo-blanco.png" alt="Range Rover"></div>
   <h1 class="titulo">Maneja tu<br><span>Range Rover</span></h1>
   <p id="entradaTxt">Escoge tu Range Rover o Range Rover Sport, su color y su motorización. Después, tu celular es el guía.</p>
   <form id="formEntrada" novalidate>
@@ -118,7 +119,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 </section>
 
 <section id="espera" class="movil oculto">
-  <div><img class="logo" src="logo-blanco.png" alt="Range Rover"><div class="dealer">Autobritánica</div></div>
+  <div><img class="logo" src="logo-blanco.png" alt="Range Rover"></div>
   <h1 id="esperaTit">Estás en la fila</h1>
   <div class="grande-n" id="esperaPos">#1</div>
   <p id="esperaTxt">Ahora mismo está manejando otra persona.</p>
@@ -127,7 +128,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 </section>
 
 <section id="config" class="movil oculto">
-  <div><img class="logo chico" src="logo-blanco.png" alt="Range Rover"><div class="paso-k" id="cfgPasoK">Paso 1 de 3</div></div>
+  <div><img class="logo chico" id="cfgLogo" src="logo-blanco.png" alt="Range Rover"><div class="paso-k" id="cfgPasoK">Paso 1 de 3</div></div>
   <h1 id="cfgTit">Elige tu modelo</h1>
   <div class="opciones" id="cfgOpc"></div>
   <div class="cfg-bot"><button class="btn fantasma" id="cfgAtras" type="button">Atrás</button><button class="btn acento" id="cfgSig" type="button">Continuar</button></div>
@@ -168,7 +169,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 </section>
 
 <section id="fin" class="movil oculto">
-  <div><img class="logo" src="logo-blanco.png" alt="Range Rover"><div class="dealer">Autobritánica</div></div>
+  <div><img class="logo" src="logo-blanco.png" alt="Range Rover"></div>
   <h1>¡Buena carrera!</h1>
   <div class="grande-n" id="finPuntos">0</div>
   <p>puntos</p>
@@ -184,7 +185,7 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 <script src="../../celular/comun/lib/paho-mqtt.min.js?v=2"></script>
 <script src="../../celular/comun/util.js?v=2"></script>
 <script src="../../celular/comun/conexion.js?v=3"></script>
-<script src="modelos.js?v=2"></script>
+<script src="modelos.js?v=3"></script>
 <script>
 (function () {
 'use strict';
@@ -440,6 +441,10 @@ function pintarConfig() {
   var M = RR_MODELOS[cfg.m], i = RR_PASOS.indexOf(cfg.paso), h = '';
   if (i < 0) i = 0;
   D.$('#cfgPasoK').textContent = 'Paso ' + (i + 1) + ' de 3';
+  // en color y motorización sale el logo del modelo escogido (Range Rover Sport tiene el suyo)
+  var lg = D.$('#cfgLogo'), mLogo = cfg.paso === 'modelo' ? 'rr' : cfg.m;
+  if (lg.getAttribute('src') !== rrLogo({ m: mLogo })) lg.setAttribute('src', rrLogo({ m: mLogo }));
+  lg.classList.toggle('sport', mLogo === 'rrs');
   D.$('#cfgAtras').style.visibility = i > 0 ? 'visible' : 'hidden';
   D.$('#cfgSig').textContent = i < 2 ? 'Continuar' : '¡Listo!';
   if (cfg.paso === 'modelo') {
