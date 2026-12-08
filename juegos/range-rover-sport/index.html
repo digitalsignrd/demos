@@ -1202,7 +1202,7 @@ function hud(ahora) {
    cifrados (ECDH + AES-GCM): el relevo público solo ve texto ilegible. El tótem los guarda
    aquí y los manda a la hoja de Google por el Apps Script; si no hay internet, quedan
    pendientes y se envían solos al volver la conexión.                                    */
-var URL_SHEETS = '';
+var URL_SHEETS = 'https://script.google.com/macros/s/AKfycbyeAwe81L_ZspBR_AgP4kI-DgfWxVoKxqrWoZRM4jXz7Y9qkM2-ALa496Expw84z0k/exec';   // hoja "Range Rover – Registros del juego (Autobritánica)"
 var K_CFG = 'dsrd_rrs_cfg', K_DATOS = 'dsrd_rrs_registros';
 function leerLS(k, def) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } }
 function guardarLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
