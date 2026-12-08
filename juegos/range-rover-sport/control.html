@@ -53,6 +53,17 @@ html,body{background:#000;touch-action:none;overscroll-behavior:none;user-select
 .enlace{background:none;border:0;color:#BDBDBD;font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;padding:6px}
 .prueba{font-size:14px;color:#DADADA;max-width:320px}
 form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+/* Registro: nombre, apellido y teléfono (si no cabe, la pantalla se desliza) */
+#entrada{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#entrada::before,#entrada::after{content:'';flex:1 0 0}
+#entrada .logo{width:min(60vw,260px)}
+#formEntrada{gap:10px}
+#formEntrada .campo{padding:14px 16px;font-size:18px;-webkit-user-select:text;user-select:text}
+#formEntrada .btn{margin-top:4px}
+.error{margin:0;min-height:0;color:#FFB4B4!important;font-size:14px!important;font-weight:400!important}
+.error:empty{display:none}
+.aviso-datos{margin:2px 0 0!important;font-size:12px!important;color:#8C8C8C!important;line-height:1.35}
+@media (max-height:720px){#entradaTxt{display:none}}
 .grande-n{font-size:clamp(72px,24vmin,140px);font-weight:200;line-height:.95}
 .chip{display:inline-block;background:#111;border:1px solid #2A2A2A;border-radius:999px;padding:8px 14px;font-size:14px;color:#CFCFCF}
 .cel-guia{width:min(46vmin,200px);height:min(25vmin,108px);border-radius:16px;border:7px solid #F2F5F3;position:relative;margin:26px auto;animation:girar 1.6s ease-in-out infinite}
@@ -95,9 +106,13 @@ form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
   <div><img class="logo" src="logo-blanco.png" alt="Range Rover"><div class="dealer">Autobritánica</div></div>
   <h1 class="titulo">Maneja tu<br><span>Range Rover</span></h1>
   <p id="entradaTxt">Escoge tu Range Rover o Range Rover Sport, su color y su motorización. Después, tu celular es el guía.</p>
-  <form id="formEntrada" autocomplete="off">
-    <input id="nombre" class="campo" maxlength="14" placeholder="Tu nombre" enterkeyhint="go" required>
+  <form id="formEntrada" novalidate>
+    <input id="nombre" class="campo" name="given-name" autocomplete="given-name" autocapitalize="words" maxlength="30" placeholder="Nombre" enterkeyhint="next" aria-label="Nombre" required>
+    <input id="apellido" class="campo" name="family-name" autocomplete="family-name" autocapitalize="words" maxlength="30" placeholder="Apellido" enterkeyhint="next" aria-label="Apellido" required>
+    <input id="telefono" class="campo" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Teléfono" enterkeyhint="go" aria-label="Teléfono" required>
+    <p class="error" id="errEntrada" role="alert"></p>
     <button class="btn grande acento" type="submit">¡Entrar!</button>
+    <p class="aviso-datos">Tus datos solo los usará Autobritánica para contactarte.</p>
   </form>
   <p class="chip" id="sinSala" style="display:none">Escanea el código QR de la pantalla para entrar.</p>
 </section>
@@ -186,8 +201,60 @@ var actual = 'entrada';
 function ver(id) { actual = id; pantallas.forEach(function (p) { D.$('#' + p).classList.toggle('oculto', p !== id); }); }
 function red(txt) { var r = D.$('#red'); r.textContent = txt || ''; r.classList.toggle('oculto', !txt); }
 
-var nombreInput = D.$('#nombre');
-try { nombreInput.value = localStorage.getItem('dsrd_nombre') || ''; } catch (e) {}
+/* ---------- Registro del jugador (lo pidió Autobritánica: nombre, apellido y teléfono) ---------- */
+var K_REG = 'dsrd_rrs_reg';
+var nombreInput = D.$('#nombre'), apellidoInput = D.$('#apellido'), telInput = D.$('#telefono');
+function leerReg() { try { var r = JSON.parse(localStorage.getItem(K_REG) || 'null'); return r && r.rid ? r : null; } catch (e) { return null; } }
+var regGuardado = leerReg();
+if (regGuardado) { nombreInput.value = regGuardado.nombre || ''; apellidoInput.value = regGuardado.apellido || ''; telInput.value = regGuardado.telefono || ''; }
+else { try { nombreInput.value = localStorage.getItem('dsrd_nombre') || ''; } catch (e) {} }
+function limpio(v, n) { return String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n); }
+function telLimpio(v) {
+  var d = String(v || '').replace(/\D/g, '');
+  if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+  if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  if (d.length >= 11 && d.length <= 15 && /^\s*(\+|00)/.test(v)) return '+' + d.replace(/^00/, '');
+  return '';
+}
+// En la pantalla grande solo sale el nombre y la inicial del apellido
+function nombrePantalla(nombre, apellido) {
+  var ini = apellido ? ' ' + apellido.charAt(0).toUpperCase() + '.' : '';
+  var n = nombre + ini;
+  if (n.length > 14) n = nombre.split(' ')[0].slice(0, 11) + ini;
+  return D.limpiarNombre(n) || 'Jugador';
+}
+[nombreInput, apellidoInput, telInput].forEach(function (el) { el.addEventListener('input', function () { D.$('#errEntrada').textContent = ''; }); });
+nombreInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apellidoInput.focus(); } });
+apellidoInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); telInput.focus(); } });
+
+/* El registro viaja cifrado con la llave de la pantalla: el relevo público no puede leerlo */
+var reg = null, llaveSala = '', regOk = '', regEnvio = 0, sellando = false;
+var CURVA = { name: 'ECDH', namedCurve: 'P-256' };
+function b64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+function deb64(t) { var s = atob(t), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+function sellar(datos, pubSala) {
+  var sub = window.crypto && crypto.subtle;
+  if (!sub) return Promise.reject(new Error('sin cifrado'));
+  var par, iv = crypto.getRandomValues(new Uint8Array(12));
+  return sub.generateKey(CURVA, false, ['deriveKey'])
+    .then(function (k) { par = k; return sub.importKey('raw', deb64(pubSala), CURVA, false, []); })
+    .then(function (pub) { return sub.deriveKey({ name: 'ECDH', public: pub }, par.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']); })
+    .then(function (clave) { return Promise.all([sub.encrypt({ name: 'AES-GCM', iv: iv }, clave, new TextEncoder().encode(JSON.stringify(datos))), sub.exportKey('raw', par.publicKey)]); })
+    .then(function (r) { return { k: b64(r[1]), iv: b64(iv), d: b64(r[0]) }; });
+}
+function cuidarRegistro() {
+  if (!con || !reg || !con.conectado || sellando) return;
+  if (llaveSala && regOk === llaveSala) return;
+  var t = Date.now();
+  if (t - regEnvio < 3000) return;
+  regEnvio = t;
+  if (!llaveSala) { con.enviar({ t: 'llave?' }); return; }
+  sellando = true;
+  var llave = llaveSala;
+  sellar(reg, llave).then(function (s) { if (con && llave === llaveSala) con.enviar({ t: 'reg', k: s.k, iv: s.iv, d: s.d }); })
+    .catch(function () {}).then(function () { sellando = false; });
+}
+setInterval(cuidarRegistro, 1000);
 if (!/^[A-Z]{4}$/.test(CODIGO) || !/^[a-z0-9]{8}$/.test(String(D.param('k', '')))) {
   D.$('#formEntrada').style.display = 'none';
   D.$('#sinSala').style.display = '';
@@ -286,6 +353,12 @@ function conectar(nombre) {
   });
 }
 function alMensaje(m) {
+  if (m.t === 'llave') {
+    if (typeof m.k === 'string' && m.k && m.k !== llaveSala) { llaveSala = m.k; regEnvio = 0; }
+    cuidarRegistro();
+    return;
+  }
+  if (m.t === 'reg-ok') { if (reg && m.rid === reg.rid) regOk = m.k || llaveSala; return; }
   if (m.t === 'estado') {
     if (m.f === 'espera') {
       ver('espera');
@@ -333,9 +406,19 @@ function alMensaje(m) {
 
 D.$('#formEntrada').addEventListener('submit', function (e) {
   e.preventDefault();
-  var nombre = D.limpiarNombre(nombreInput.value) || 'Jugador';
-  try { localStorage.setItem('dsrd_nombre', nombreInput.value.trim()); } catch (err) {}
-  nombreInput.blur();
+  var err = D.$('#errEntrada');
+  var nom = limpio(nombreInput.value, 30), ape = limpio(apellidoInput.value, 30), tel = telLimpio(telInput.value);
+  if (!/[a-zA-ZÀ-ÿ]/.test(nom)) { err.textContent = 'Escribe tu nombre.'; nombreInput.focus(); return; }
+  if (!/[a-zA-ZÀ-ÿ]/.test(ape)) { err.textContent = 'Escribe tu apellido.'; apellidoInput.focus(); return; }
+  if (!tel) { err.textContent = 'Escribe tu teléfono completo (10 dígitos).'; telInput.focus(); return; }
+  err.textContent = '';
+  var previo = leerReg();
+  var mismo = previo && previo.nombre === nom && previo.apellido === ape && previo.telefono === tel;
+  reg = { rid: mismo ? previo.rid : 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), nombre: nom, apellido: ape, telefono: tel };
+  try { localStorage.setItem(K_REG, JSON.stringify(reg)); localStorage.setItem('dsrd_nombre', nom); } catch (x) {}
+  telInput.value = tel;
+  var nombre = nombrePantalla(nom, ape);
+  nombreInput.blur(); apellidoInput.blur(); telInput.blur();
   D.sonido.activar();
   D.mantenerEncendida();
   D.$('#turnoNombre').textContent = nombre;
@@ -410,7 +493,7 @@ D.$('#arrancar').addEventListener('click', function () {
 // Nuevo jugador en este mismo celular: sale de la sala, olvida esta identidad y vuelve a la pantalla del nombre
 D.$('#inicio').addEventListener('click', function () {
   try { if (con) { con.enviar({ t: 'salir' }); if (con.cerrar) con.cerrar(); } } catch (e) {}
-  try { sessionStorage.removeItem('dsrd_id'); localStorage.removeItem('dsrd_nombre'); } catch (e) {}
+  try { sessionStorage.removeItem('dsrd_id'); localStorage.removeItem('dsrd_nombre'); localStorage.removeItem(K_REG); } catch (e) {}
   setTimeout(function () { location.reload(); }, 200);
 });
 D.$('#otra').addEventListener('click', function () {

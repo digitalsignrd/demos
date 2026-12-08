@@ -153,6 +153,38 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
 .btn-inicio{margin-top:2.2vmin;font:inherit;font-size:2.6vmin;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#000;background:#fff;border:0;border-radius:999px;padding:1.8vmin 5.4vmin;cursor:pointer}
 .btn-inicio:active{transform:scale(.97)}
 .res-vuelve{font-size:2vmin;font-weight:300;color:var(--gris);margin-top:1vmin;letter-spacing:.04em}
+
+/* Panel de control (mantener presionado el logo 3 s) */
+#logoAdmin{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#logoAdmin img{pointer-events:none;-webkit-user-drag:none}
+#admin{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.84);display:flex;align-items:center;justify-content:center;padding:4vmin}
+.panel{width:min(92vw,900px);max-height:92vh;overflow:auto;background:#fff;color:#000;border-radius:2.4vmin;padding:4.4vmin;display:flex;flex-direction:column;gap:2.2vmin;text-align:left;font-size:2.4vmin;line-height:1.35}
+.panel[hidden]{display:none}
+.panel h2{margin:0;font-size:4vmin;font-weight:400;letter-spacing:.14em;text-transform:uppercase}
+.panel .ayuda{margin:0;color:#555;font-size:2.3vmin}
+.pin-vis{display:flex;gap:2vmin;justify-content:center;margin:1vmin 0}
+.pin-vis span{width:3.6vmin;height:3.6vmin;border-radius:50%;border:.4vmin solid #000}
+.pin-vis span.on{background:#000}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vmin}
+.pad button{height:10vmin;border-radius:1.6vmin;border:1px solid #CFCFCF;background:#F4F4F4;font:inherit;font-size:4.6vmin;font-weight:300;color:#000;touch-action:manipulation}
+.pad button:active{background:#000;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vmin}
+.stats div{background:#F4F4F4;border-radius:1.6vmin;padding:2vmin 1vmin;text-align:center}
+.stats b{display:block;font-size:6vmin;font-weight:300;line-height:1.1}
+.stats span{font-size:1.7vmin;letter-spacing:.2em;text-transform:uppercase;color:#666}
+.estado{font-size:2.3vmin;padding:1.6vmin 2vmin;border-radius:1.2vmin;background:#F4F4F4;color:#333}
+.estado.ok{background:#E7F2E9;color:#1C5A2B}
+.estado.err{background:#FBEAEA;color:#8A1F1F}
+.acciones{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin}
+.pbtn{font:inherit;font-size:2.2vmin;font-weight:500;letter-spacing:.1em;text-transform:uppercase;min-height:8vmin;padding:1.4vmin 2vmin;border-radius:999px;border:1px solid #000;background:#000;color:#fff;cursor:pointer;touch-action:manipulation}
+.pbtn.sec{background:#fff;color:#000}
+.pbtn.ancho{grid-column:1/-1}
+.pbtn:active{transform:scale(.98)}
+.ajustes summary{cursor:pointer;font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:2.1vmin;padding:1vmin 0}
+.ajustes label{display:block;font-size:2vmin;font-weight:500;margin:1.6vmin 0 .8vmin}
+.ajustes input{width:100%;box-sizing:border-box;font:inherit;font-size:2.4vmin;padding:1.6vmin 2vmin;border:1px solid #BDBDBD;border-radius:1.2vmin;color:#000;background:#fff;-webkit-user-select:text;user-select:text}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin}
+.ajustes .acciones{margin-top:2.2vmin}
 </style>
 </head>
 <body>
@@ -163,7 +195,7 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
   <div class="lob">
     <div class="col-a">
       <div class="k cab"><b>Digital Sign RD</b> · <span class="lblMarca"></span></div>
-      <div class="marca-rr"><img src="logo-blanco.png" alt="Range Rover"><small>Autobritánica</small></div>
+      <div class="marca-rr" id="logoAdmin"><img src="logo-blanco.png" alt="Range Rover" draggable="false"><small>Autobritánica</small></div>
       <img class="foto duo" src="duo.jpg?v=2" alt="Range Rover y Range Rover Sport" onerror="this.remove()">
       <h1 class="titulo"><small>Maneja tu</small>Range Rover</h1>
       <p class="bajada">Escoge entre Range Rover y Range Rover Sport, su color y su motorización. Después, tu celular es el guía. <b>Elegante y deportivo.</b></p>
@@ -234,6 +266,46 @@ body.corriendo #pc,body.corriendo .estado-red{display:none}
 
 <div id="aviso" class="oculto"></div>
 <div class="estado-red" id="estadoRed"><i></i><span>Conectando…</span></div>
+
+<div id="admin" class="oculto" role="dialog" aria-modal="true" aria-label="Panel de control">
+  <div class="panel" id="panelPin">
+    <h2>Panel de control</h2>
+    <p class="ayuda" id="pinAyuda">Introduce el PIN.</p>
+    <div class="pin-vis" id="pinVis"><span></span><span></span><span></span><span></span></div>
+    <div class="pad" id="pinPad"></div>
+    <button class="pbtn sec" type="button" data-accion="cerrar">Cancelar</button>
+  </div>
+  <div class="panel" id="panelAdmin" hidden>
+    <h2>Panel de control</h2>
+    <div class="stats">
+      <div><b id="stTotal">0</b><span>Registros</span></div>
+      <div><b id="stHoy">0</b><span>Hoy</span></div>
+      <div><b id="stPend">0</b><span>Sin enviar</span></div>
+    </div>
+    <div class="estado" id="stHoja">Hoja de Google: —</div>
+    <div class="estado" id="stEstado"></div>
+    <div class="acciones">
+      <button class="pbtn ancho" type="button" data-accion="enviar">Refrescar datos</button>
+      <button class="pbtn sec" type="button" data-accion="probar">Probar conexión</button>
+      <button class="pbtn sec" type="button" data-accion="excel">Descargar Excel</button>
+      <button class="pbtn sec ancho" type="button" data-accion="ranking" id="btnRanking">Reiniciar ranking de hoy</button>
+    </div>
+    <details class="ajustes">
+      <summary>Ajustes</summary>
+      <label for="cfgUrl">Enlace de Google Sheets (aplicación web)</label>
+      <input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+      <div class="fila2">
+        <div><label for="cfgEquipo">Nombre de este tótem</label><input id="cfgEquipo" maxlength="30" autocomplete="off"></div>
+        <div><label for="cfgPin">PIN (4 números)</label><input id="cfgPin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+      </div>
+      <div class="acciones">
+        <button class="pbtn" type="button" data-accion="guardar">Guardar ajustes</button>
+        <button class="pbtn sec" type="button" data-accion="borrar" id="btnBorrar">Borrar datos del tótem</button>
+      </div>
+    </details>
+    <button class="pbtn sec" type="button" data-accion="cerrar">Cerrar panel</button>
+  </div>
+</div>
 <button id="pc" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 
 <script src="../../celular/comun/lib/paho-mqtt.min.js?v=2"></script>
@@ -1052,6 +1124,7 @@ function terminar() {
   var nombre = nombreDe(activo), r = guardarRanking(nombre, puntos);
   var cf = cfgDe(activo), Mf = RR_MODELOS[cf.m], colf = rrColor(cf), motf = rrMotor(cf);
   resultados[activo] = { p: puntos, pos: r.pos, total: r.total, m: monedas, d: Math.round(metros), mod: Mf.nombre, col: colf.nombre, mot: motf.nombre };
+  anotarPartida(activo, { p: Math.round(puntos), mod: Mf.nombre, col: colf.nombre, mot: motf.nombre, t: ahoraTxt() });
   D.$('#resFoto').src = rrFoto(cf);
   D.$('#resModelo').textContent = Mf.nombre;
   D.$('#resConfig').textContent = colf.nombre + ' · ' + motf.nombre + ' · ' + motf.ps + ' PS';
@@ -1124,6 +1197,118 @@ function hud(ahora) {
   D.$('#hTurbo').style.width = Math.round(turbo * 100) + '%';
 }
 
+/* ===================== REGISTROS: GUARDADO LOCAL + GOOGLE SHEETS =====================
+   Cada jugador se inscribe en su celular (nombre, apellido, teléfono). Esos datos llegan
+   cifrados (ECDH + AES-GCM): el relevo público solo ve texto ilegible. El tótem los guarda
+   aquí y los manda a la hoja de Google por el Apps Script; si no hay internet, quedan
+   pendientes y se envían solos al volver la conexión.                                    */
+var URL_SHEETS = '';
+var K_CFG = 'dsrd_rrs_cfg', K_DATOS = 'dsrd_rrs_registros';
+function leerLS(k, def) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } }
+function guardarLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+var cfgDatos = Object.assign({ url: '', pin: '1234', equipo: 'Tótem' }, leerLS(K_CFG, {}));
+function urlSheets() { return cfgDatos.url || URL_SHEETS; }
+var registros = leerLS(K_DATOS, []);
+if (!Array.isArray(registros)) registros = [];
+var regDe = {};        // jugador conectado → su registro
+var sinRegistro = {};  // partidas de alguien cuyo registro todavía no llega
+var estadoSync = { ultimo: '', error: '', enviando: false, enHoja: null };
+function dos(n) { return (n < 10 ? '0' : '') + n; }
+function ahoraTxt() { var d = new Date(); return d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate()) + ' ' + dos(d.getHours()) + ':' + dos(d.getMinutes()) + ':' + dos(d.getSeconds()); }
+function textoLimpio(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n); }
+function buscarRegistro(id) { if (!id) return null; for (var i = 0; i < registros.length; i++) if (registros[i].id === id) return registros[i]; return null; }
+function guardarDatos() { guardarLS(K_DATOS, registros); }
+function marcarCambio(r) { r.sync = false; guardarDatos(); sincronizar(); pintarAdmin(); }
+function sinSync(o) { var c = {}; Object.keys(o).forEach(function (k) { if (k !== 'sync') c[k] = o[k]; }); return JSON.stringify(c); }
+
+function guardarRegistro(idJugador, datos) {
+  var rid = textoLimpio(datos && datos.rid, 40).replace(/[^a-z0-9]/gi, '');
+  var nombre = textoLimpio(datos && datos.nombre, 40), apellido = textoLimpio(datos && datos.apellido, 40);
+  var telefono = textoLimpio(datos && datos.telefono, 20).replace(/[^\d+\-]/g, '');
+  if (!rid || !nombre || !telefono) return null;
+  var r = buscarRegistro(rid), cambio = false;
+  if (!r) {
+    r = { id: rid, fecha: ahoraTxt(), nombre: nombre, apellido: apellido, telefono: telefono, partidas: 0, mejor: '', ultimo: '', modelo: '', color: '', motor: '', ultimaPartida: '', equipo: cfgDatos.equipo };
+    registros.push(r); cambio = true;
+  } else if (r.nombre !== nombre || r.apellido !== apellido || r.telefono !== telefono) {
+    r.nombre = nombre; r.apellido = apellido; r.telefono = telefono; cambio = true;
+  }
+  regDe[idJugador] = rid;
+  var lista = sinRegistro[idJugador];
+  if (lista) { delete sinRegistro[idJugador]; lista.forEach(function (x) { sumarPartida(r, x); }); cambio = true; }
+  if (cambio) marcarCambio(r);
+  return r;
+}
+function sumarPartida(r, x) {
+  r.partidas = (+r.partidas || 0) + 1;
+  r.ultimo = x.p;
+  r.mejor = Math.max(+r.mejor || 0, x.p);
+  r.modelo = x.mod; r.color = x.col; r.motor = x.mot; r.ultimaPartida = x.t;
+}
+function anotarPartida(idJugador, x) {
+  var r = buscarRegistro(regDe[idJugador]);
+  if (!r) { (sinRegistro[idJugador] = sinRegistro[idJugador] || []).push(x); return; }
+  sumarPartida(r, x); marcarCambio(r);
+}
+
+function sincronizar() {
+  var url = urlSheets();
+  if (estadoSync.enviando || !url) return Promise.resolve();
+  var pend = registros.filter(function (r) { return !r.sync; }).slice(0, 25);
+  if (!pend.length) return Promise.resolve();
+  estadoSync.enviando = true;
+  var foto = pend.map(function (r) { return JSON.parse(sinSync(r)); });
+  var otraVez = false;
+  return fetch(url, { method: 'POST', body: JSON.stringify({ registros: foto }) })
+    .then(function (res) { return res.json(); })
+    .then(function (j) {
+      if (j && j.ok) {
+        foto.forEach(function (f) { var r = buscarRegistro(f.id); if (r && sinSync(r) === JSON.stringify(f)) r.sync = true; });
+        guardarDatos(); estadoSync.ultimo = ahoraTxt(); estadoSync.error = '';
+        if (typeof j.total === 'number') estadoSync.enHoja = j.total;
+        otraVez = registros.some(function (r) { return !r.sync; });
+      } else estadoSync.error = 'Google respondió con un error: ' + ((j && j.error) || 'desconocido') + '. Se reintenta solo.';
+    })
+    .catch(function () { estadoSync.error = 'No se pudo enviar (sin internet o enlace incorrecto). Se reintenta solo.'; })
+    .then(function () {
+      estadoSync.enviando = false; pintarAdmin();
+      if (otraVez) setTimeout(sincronizar, 400);
+    });
+}
+function contarHoja() {
+  var url = urlSheets();
+  if (!url) return Promise.resolve();
+  return fetch(url).then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.ok && typeof j.total === 'number') estadoSync.enHoja = j.total; })
+    .catch(function () { estadoSync.enHoja = '?'; })
+    .then(pintarAdmin);
+}
+setInterval(sincronizar, 20000);
+setTimeout(sincronizar, 3000);
+window.addEventListener('online', function () { sincronizar(); pintarAdmin(); });
+window.addEventListener('offline', function () { pintarAdmin(); });
+
+/* --- Sobre cifrado: el tótem publica su llave; cada celular cifra su registro con ella --- */
+var CURVA = { name: 'ECDH', namedCurve: 'P-256' };
+var llaveSala = null, llavePub = '';
+function b64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+function deb64(t) { var s = atob(t), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+function abrirSobre(m) {
+  var sub = crypto.subtle;
+  return sub.importKey('raw', deb64(m.k), CURVA, false, [])
+    .then(function (pub) { return sub.deriveKey({ name: 'ECDH', public: pub }, llaveSala.privateKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); })
+    .then(function (clave) { return sub.decrypt({ name: 'AES-GCM', iv: deb64(m.iv) }, clave, deb64(m.d)); })
+    .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+}
+function recibirRegistro(j, m) {
+  if (!llaveSala || typeof m.k !== 'string' || typeof m.iv !== 'string' || typeof m.d !== 'string' || m.d.length > 4000) return;
+  var id = j.id;
+  abrirSobre(m).then(function (datos) {
+    var r = guardarRegistro(id, datos);
+    if (r) sala.enviar(id, { t: 'reg-ok', rid: r.id, k: llavePub });
+  }).catch(function () {});
+}
+
 /* ===================== CONEXIÓN CON LOS CELULARES ===================== */
 var sala = D.crearSala({
   juego: 'rrsport',
@@ -1140,6 +1325,7 @@ var sala = D.crearSala({
     el.querySelector('span').textContent = e === 'ok' ? (D.modoLocal ? 'Modo prueba local' : 'En línea') : e === 'error' ? (det || 'Error de conexión') : 'Reconectando…';
   },
   alEntrar: function (j) {
+    if (llavePub) sala.enviar(j.id, { t: 'llave', k: llavePub });
     if (cola.indexOf(j.id) < 0 && !resultados[j.id] && j.id !== activo) cola.push(j.id);
     enviarEstado(j);
     if (fase === 'lobby') avanzar(); else actualizarTodos();
@@ -1159,15 +1345,28 @@ var sala = D.crearSala({
       if (j.id === activo && fase === 'listo') iniciarCuenta();
     } else if (m.t === 'otra') {
       delete resultados[j.id];
+      // tocó "Jugar otra vez" con su resultado todavía en pantalla: va al final de la fila y se sigue
+      if (j.id === activo && fase === 'resultado') { cola = cola.filter(function (x) { return x !== j.id; }); cola.push(j.id); volverAlInicio(); return; }
       if (cola.indexOf(j.id) < 0 && j.id !== activo) cola.push(j.id);
       enviarEstado(j);
       if (fase === 'lobby') avanzar(); else actualizarTodos();
     } else if (m.t === 'salir') {
       cola = cola.filter(function (x) { return x !== j.id; });
       if (j.id === activo && (fase === 'listo' || fase === 'config')) perderTurno(); else actualizarTodos();
+    } else if (m.t === 'llave?') {
+      if (llavePub) sala.enviar(j.id, { t: 'llave', k: llavePub });
+    } else if (m.t === 'reg') {
+      recibirRegistro(j, m);
     }
   }
 });
+// Llave de esta pantalla para los registros cifrados (se crea al abrir el juego)
+if (window.crypto && crypto.subtle) {
+  crypto.subtle.generateKey(CURVA, false, ['deriveKey'])
+    .then(function (k) { llaveSala = k; return crypto.subtle.exportKey('raw', k.publicKey); })
+    .then(function (raw) { llavePub = b64(raw); sala.difundir({ t: 'llave', k: llavePub }); })
+    .catch(function () {});
+}
 
 /* ===================== ARRANQUE ===================== */
 construirPista();
@@ -1203,6 +1402,128 @@ function volverAlInicio() {
   activo = null; fase = 'lobby'; modo = 'auto'; avanzar();
 }
 D.$('#resInicio').addEventListener('click', volverAlInicio);
+
+/* ===================== PANEL DE CONTROL (mantener presionado el logo 3 s) ===================== */
+var tHold = null, pinIn = '', confirmaBorrar = false, confirmaRanking = false;
+var logoA = D.$('#logoAdmin');
+logoA.addEventListener('pointerdown', function () { clearTimeout(tHold); tHold = setTimeout(abrirAdmin, 3000); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { logoA.addEventListener(ev, function () { clearTimeout(tHold); }); });
+logoA.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+function abrirAdmin() {
+  pinIn = ''; pintarPin(); D.$('#pinAyuda').textContent = 'Introduce el PIN.';
+  D.$('#panelPin').hidden = false; D.$('#panelAdmin').hidden = true;
+  D.$('#admin').classList.remove('oculto');
+}
+function cerrarAdmin() { D.$('#admin').classList.add('oculto'); }
+function adminAbierto() { return !D.$('#admin').classList.contains('oculto') && !D.$('#panelAdmin').hidden; }
+['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].forEach(function (k) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.textContent = k;
+  if (!k) b.style.visibility = 'hidden';
+  if (k === '⌫') b.setAttribute('aria-label', 'Borrar');
+  b.addEventListener('click', function () {
+    if (k === '⌫') pinIn = pinIn.slice(0, -1); else if (pinIn.length < 4) pinIn += k;
+    pintarPin();
+    if (pinIn.length === 4) {
+      if (pinIn === String(cfgDatos.pin)) setTimeout(abrirPanel, 150);
+      else setTimeout(function () { pinIn = ''; pintarPin(); D.$('#pinAyuda').textContent = 'PIN incorrecto. Intenta de nuevo.'; }, 250);
+    }
+  });
+  D.$('#pinPad').appendChild(b);
+});
+function pintarPin() { document.querySelectorAll('#pinVis span').forEach(function (s, i) { s.classList.toggle('on', i < pinIn.length); }); }
+function abrirPanel() {
+  D.$('#panelPin').hidden = true; D.$('#panelAdmin').hidden = false;
+  D.$('#cfgUrl').value = urlSheets(); D.$('#cfgEquipo').value = cfgDatos.equipo; D.$('#cfgPin').value = cfgDatos.pin;
+  confirmaBorrar = confirmaRanking = false;
+  D.$('#btnBorrar').textContent = 'Borrar datos del tótem';
+  D.$('#btnRanking').textContent = 'Reiniciar ranking de hoy';
+  estadoSync.enHoja = null;
+  pintarAdmin(); contarHoja();
+}
+function estadoTxt(t, tipo) { var e = D.$('#stEstado'); e.textContent = t; e.className = 'estado' + (tipo ? ' ' + tipo : ''); }
+function pintarAdmin() {
+  if (!adminAbierto()) return;
+  var pend = registros.filter(function (r) { return !r.sync; }).length, hoyT = ahoraTxt().slice(0, 10);
+  D.$('#stTotal').textContent = registros.length;
+  D.$('#stHoy').textContent = registros.filter(function (r) { return String(r.fecha || '').slice(0, 10) === hoyT; }).length;
+  D.$('#stPend').textContent = pend;
+  var url = urlSheets();
+  D.$('#stHoja').textContent = !url ? 'Google Sheets no está conectado.'
+    : estadoSync.enHoja === null ? 'Filas en la hoja de Google: consultando…'
+    : estadoSync.enHoja === '?' ? 'Filas en la hoja de Google: no se pudo consultar.'
+    : 'Filas en la hoja de Google: ' + estadoSync.enHoja;
+  if (!url) estadoTxt('Los registros se guardan solo en este tótem. Puedes descargarlos en Excel.', '');
+  else if (!navigator.onLine) estadoTxt('Sin internet: los registros se guardan aquí y se envían solos al volver la conexión.', 'err');
+  else if (estadoSync.enviando) estadoTxt('Enviando…', '');
+  else if (estadoSync.error) estadoTxt(estadoSync.error, 'err');
+  else if (pend) estadoTxt('Hay ' + pend + ' registro(s) esperando envío.', '');
+  else estadoTxt(registros.length ? 'Todo enviado a Google Sheets' + (estadoSync.ultimo ? ' · último envío ' + estadoSync.ultimo.slice(11, 16) : '') + '.' : 'Todavía no hay registros en este tótem.', 'ok');
+}
+function descargarExcel() {
+  var cols = [['fecha', 'Fecha y hora'], ['nombre', 'Nombre'], ['apellido', 'Apellido'], ['telefono', 'Teléfono'], ['partidas', 'Partidas'], ['mejor', 'Mejor puntuación'], ['ultimo', 'Última puntuación'], ['modelo', 'Modelo'], ['color', 'Color'], ['motor', 'Motorización'], ['ultimaPartida', 'Última partida'], ['equipo', 'Tótem'], ['id', 'ID']];
+  var esc = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  var lineas = [cols.map(function (c) { return esc(c[1]); }).join(',') + ',"Enviado"'].concat(registros.map(function (r) {
+    return cols.map(function (c) { return esc(r[c[0]]); }).join(',') + ',' + esc(r.sync ? 'Sí' : 'No');
+  }));
+  var blob = new Blob(['\ufeff' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'range-rover-registros-' + ahoraTxt().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  estadoTxt('Excel descargado (' + registros.length + ' registros).', 'ok');
+}
+D.$('#admin').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-accion]');
+  if (!b) return;
+  var a = b.getAttribute('data-accion');
+  if (a !== 'borrar' && confirmaBorrar) { confirmaBorrar = false; D.$('#btnBorrar').textContent = 'Borrar datos del tótem'; }
+  if (a !== 'ranking' && confirmaRanking) { confirmaRanking = false; D.$('#btnRanking').textContent = 'Reiniciar ranking de hoy'; }
+  if (a === 'cerrar') cerrarAdmin();
+  else if (a === 'enviar') {
+    estadoSync.error = ''; estadoSync.enHoja = null;
+    if (!urlSheets()) { pintarAdmin(); return; }
+    estadoTxt('Enviando…', '');
+    sincronizar().then(contarHoja).then(pintarAdmin);
+  } else if (a === 'probar') {
+    var url = D.$('#cfgUrl').value.trim() || urlSheets();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) { estadoTxt('El enlace debe empezar con https://script.google.com/ y terminar en /exec', 'err'); return; }
+    estadoTxt('Probando conexión…', '');
+    fetch(url).then(function (r) { return r.json(); })
+      .then(function (j) { estadoTxt(j && j.ok ? '¡Conexión correcta! La hoja "' + (j.hoja || 'Registros') + '" tiene ' + j.total + ' fila(s) de registros.' : 'La hoja respondió con un error.', j && j.ok ? 'ok' : 'err'); })
+      .catch(function () { estadoTxt('No se pudo conectar. Revisa el internet del tótem y el enlace.', 'err'); });
+  } else if (a === 'excel') descargarExcel();
+  else if (a === 'ranking') {
+    if (!confirmaRanking) { confirmaRanking = true; b.textContent = 'Toca otra vez para borrar el ranking'; return; }
+    confirmaRanking = false; b.textContent = 'Reiniciar ranking de hoy';
+    try { localStorage.removeItem('dsrd_rrs_rank_' + hoy()); } catch (err) {}
+    pintarRanking(D.$('#ranking'));
+    estadoTxt('Ranking de hoy reiniciado. Los registros no se tocaron.', 'ok');
+  } else if (a === 'guardar') {
+    var u = D.$('#cfgUrl').value.trim();
+    if (u && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) { estadoTxt('El enlace debe empezar con https://script.google.com/ y terminar en /exec', 'err'); return; }
+    cfgDatos.url = u === URL_SHEETS ? '' : u;
+    cfgDatos.equipo = textoLimpio(D.$('#cfgEquipo').value, 30) || 'Tótem';
+    var p = D.$('#cfgPin').value.replace(/\D/g, '');
+    if (p.length === 4) cfgDatos.pin = p;
+    guardarLS(K_CFG, cfgDatos);
+    estadoSync.error = ''; estadoTxt('Ajustes guardados.', 'ok');
+    sincronizar(); contarHoja();
+  } else if (a === 'borrar') {
+    var enviados = registros.filter(function (r) { return r.sync; }).length, pend = registros.length - enviados;
+    if (!confirmaBorrar) {
+      confirmaBorrar = true;
+      b.textContent = pend ? 'Toca otra vez (se quedan ' + pend + ' sin enviar)' : 'Toca otra vez para confirmar';
+      return;
+    }
+    confirmaBorrar = false; b.textContent = 'Borrar datos del tótem';
+    registros = registros.filter(function (r) { return !r.sync; });
+    Object.keys(regDe).forEach(function (k) { if (!buscarRegistro(regDe[k])) delete regDe[k]; });
+    guardarDatos(); pintarAdmin();
+    estadoTxt('Se borraron ' + enviados + ' registro(s) de este tótem. La hoja de Google no cambia.', 'ok');
+  }
+});
+if (D.param('panel', '') === '1') abrirAdmin();
 })();
 </script>
 </body>
