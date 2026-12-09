@@ -469,9 +469,68 @@ function construirPista() {
     findSegment(car.z).cars.push(car);
     cars.push(car);
   }
+  extras = 0; nivel = 1;
 }
 function findSegment(z) { return segments[Math.floor(z / SEG) % segments.length]; }
 function reiniciarMonedas() { segments.forEach(function (s) { s.sprites.forEach(function (sp) { sp.tomada = false; }); }); }
+
+/* --- Dificultad progresiva (9 dic): a medida que el jugador avanza, más tráfico ---
+   Arranca con el tráfico de siempre (nivel 1). Cada 450 m sube un nivel, hasta el 6. Pasados ~250 m, cada ~110 m
+   entra un carro más (hasta 20 más), siempre por delante y fuera de la vista, cada vez un poco más lento.
+   Desde el nivel 3, a veces entran dos juntos que tapan dos carriles (siempre dejan uno libre).
+   Al empezar y al terminar cada carrera se quitan los carros de más. ?progresivo=0 lo apaga. */
+var PROGRESIVO = D.param('progresivo', '') !== '0';
+var NIVEL_M = D.num('nivelm', 450, 100, 3000), NIVEL_MAX = 6, EXTRA_POR_NIVEL = 4;
+var nivel = 1, extras = 0, avisoNivelHasta = 0;
+function quitarExtras() {
+  cars = cars.filter(function (car) {
+    if (!car.extra) return true;
+    var s = findSegment(car.z), i = s.cars.indexOf(car);
+    if (i >= 0) s.cars.splice(i, 1);
+    return false;
+  });
+  extras = 0; nivel = 1;
+  if (avisoNivelHasta) { avisoNivelHasta = 0; aviso(''); }
+}
+function carrilOcupado(idx, l, rango) {
+  for (var k = -rango; k <= rango; k++) {
+    var s = segments[(idx + k + segments.length) % segments.length];
+    for (var c = 0; c < s.cars.length; c++) if (Math.abs(s.cars[c].offset - l) < 0.45) return true;
+  }
+  return false;
+}
+function meterCarro(idx, l, vel) {
+  var car = { offset: l, z: idx * SEG + SEG / 2, pct: 0.5, speed: vel, color: TRAFICO[(extras * 4 + 1) % TRAFICO.length], extra: true };
+  segments[idx].cars.push(car); cars.push(car); extras++;
+}
+function sumarTrafico() {
+  var d = (nivel - 1) / (NIVEL_MAX - 1), lanes = [-2 / 3, 0, 2 / 3];
+  var base = Math.floor((position + playerZ) / SEG);
+  for (var intento = 0; intento < 6; intento++) {
+    var idx = (base + DRAW + 30 + Math.floor(Math.random() * 80)) % segments.length;
+    var libres = lanes.filter(function (l) { return !carrilOcupado(idx, l, 22); });
+    if (!libres.length) continue;
+    var vel = MAX * (0.42 - 0.1 * d + Math.random() * 0.18);
+    if (nivel >= 3 && libres.length === 3 && Math.random() < 0.15 + 0.1 * (nivel - 3)) {
+      var deja = lanes[Math.floor(Math.random() * 3)];   // el carril que queda libre
+      lanes.forEach(function (l) { if (l !== deja) meterCarro(idx, l, vel); });
+    } else meterCarro(idx, libres[Math.floor(Math.random() * libres.length)], vel);
+    return;
+  }
+}
+function dificultad() {
+  if (!PROGRESIVO) return;
+  var n = Math.min(NIVEL_MAX, 1 + Math.floor(metros / NIVEL_M));
+  if (n > nivel) {
+    nivel = n;
+    if (fase === 'carrera') { aviso('Nivel ' + nivel + ' · más tráfico'); avisoNivelHasta = Date.now() + 1800; }
+  } else if (avisoNivelHasta && Date.now() > avisoNivelHasta) {
+    avisoNivelHasta = 0;
+    if (fase === 'carrera') aviso('');
+  }
+  // el arranque queda como siempre: los carros de más empiezan a entrar pasados ~250 m
+  if (extras < Math.min((NIVEL_MAX - 1) * EXTRA_POR_NIVEL, Math.floor((metros - NIVEL_M * 0.55) * EXTRA_POR_NIVEL / NIVEL_M))) sumarTrafico();
+}
 
 /* --- Tamaño de pantalla: funciona en tótem vertical y TV horizontal --- */
 function resize() {
@@ -989,6 +1048,7 @@ function update(dt) {
     }
     metros += (speed / MAX) * 180 / 3.6 * dt;
     puntos = monedas * 50 + Math.floor(metros / 10);
+    dificultad();
   }
   playerX = clamp(playerX, asist ? -1.1 : -2.3, asist ? 1.1 : 2.3);
   speed = clamp(speed, 0, MAX * 1.35 * POT);
@@ -1136,7 +1196,7 @@ function irAListo() {
 function iniciarCuenta() {
   fase = 'cuenta'; tCuentaFin = Date.now() + 3000; modo = 'parar'; ultimoN = -1;
   monedas = 0; metros = 0; puntos = 0; turbo = 1; steer = 0; steerTarget = 0; turboPress = false; inmune = 0;
-  playerX = 0; reiniciarMonedas();
+  playerX = 0; reiniciarMonedas(); quitarExtras();
   var cf = cfgDe(activo), mt = rrMotor(cf);
   rearImg = imgTrasera(cf); rearModelo = cf.m; POT = mt.vel; TURBO_REND = mt.turbo;
   D.$('#hNombre').textContent = nombreDe(activo);
@@ -1155,7 +1215,8 @@ function terminar() {
   fase = 'resultado'; tFase = Date.now(); modo = 'parar'; turboPress = false; aviso('');
   D.$('#resNombre').textContent = nombre;
   D.$('#resPuntos').textContent = D.fmt(puntos);
-  D.$('#resDet').textContent = monedas + (monedas === 1 ? ' moneda · ' : ' monedas · ') + (metros / 1000).toFixed(2).replace('.', ',') + ' km recorridos';
+  D.$('#resDet').textContent = monedas + (monedas === 1 ? ' moneda · ' : ' monedas · ') + (metros / 1000).toFixed(2).replace('.', ',') + ' km recorridos' + (PROGRESIVO ? ' · nivel ' + nivel : '');
+  quitarExtras();
   D.$('#resPos').textContent = 'Puesto #' + r.pos + ' de ' + r.total + ' hoy';
   pintarRanking(D.$('#resRanking'), r.lista, r.item);
   var sig = cola.filter(conectado)[0];
