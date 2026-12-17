@@ -1,5 +1,15 @@
 [
   {
+    "slug": "reto-de-penaltis",
+    "cliente": "Digital Sign RD",
+    "titulo": "Reto de penaltis",
+    "evento": "Juego táctil para cualquier marca",
+    "descripcion": "El visitante desliza el dedo desde el balón y trata de meterle gol a un portero que va de poste a poste. 5 tiros de 7 segundos; con 3 goles gana. El logo, los colores, el uniforme, el balón y las vallas se cambian por los de la marca.",
+    "clave": "",
+    "color": "#1440D8",
+    "fecha": "2026-12"
+  },
+  {
     "slug": "range-rover-sport",
     "cliente": "Range Rover · Autobritánica",
     "titulo": "Maneja tu Range Rover",
