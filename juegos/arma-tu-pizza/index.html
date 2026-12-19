@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){try{var c="";if(c&&localStorage.getItem('demo_arma-tu-pizza')!=='1'&&location.search.indexOf('kiosk')<0){location.replace('../../arma-tu-pizza/');}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Arma tu pizza</title>
+<meta name="claude:search" content="Juego táctil para tótem vertical: llega un pedido y el jugador arrastra salsa, queso y toppings a la masa, la mete al horno y gana puntos por cada pizza bien hecha antes de que se acabe el tiempo. Pizzería ilustrada con mostrador de madera y pared de ladrillo. Pizza maker kiosk game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a0e08;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{--pri:#c8102e;--ace:#ffc629;--tinta:#2b1408;font:800 34px/1.2 Nunito,Arial,sans-serif;color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* escenario fijo 1080×1920 que se escala para llenar la pantalla */
+#esc{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+.t{font-family:"Lilita One",Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+.oculto{display:none!important}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+
+#cab{position:absolute;left:0;top:0;width:1080px;height:170px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:var(--pri);box-shadow:0 8px 0 rgba(0,0,0,.25)}
+#marca{font-size:74px;line-height:1;text-shadow:0 5px 0 rgba(0,0,0,.25)}
+.chip{background:rgba(0,0,0,.28);border-radius:26px;padding:12px 26px 14px;text-align:center;min-width:170px}
+.chip small{display:block;font-size:24px;opacity:.85}.chip b{font:400 64px/1 "Lilita One",Impact,sans-serif}
+.chip.prisa b{color:var(--ace)}
+#chips{display:flex;gap:16px}
+
+#ticket{position:absolute;left:60px;top:205px;width:960px;height:290px;background:#fffaf0;color:var(--tinta);border-radius:14px 14px 0 0;
+  padding:22px 34px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+#ticket::after{content:"";position:absolute;left:0;right:0;bottom:-22px;height:22px;background:linear-gradient(135deg,#fffaf0 50%,transparent 50%) 0 0/44px 22px,linear-gradient(225deg,#fffaf0 50%,transparent 50%) 0 0/44px 22px}
+#tTit{display:flex;justify-content:space-between;align-items:baseline;border-bottom:4px dashed #e3d2b5;padding-bottom:10px;margin-bottom:14px}
+#tTit .t{font-size:54px;color:var(--pri)}#tTit span{font-size:28px;color:#8a6a4a}
+#lista{display:flex;flex-wrap:wrap;gap:12px 14px}
+.it{display:flex;align-items:center;gap:10px;background:#f3e6cf;border-radius:18px;padding:8px 18px 8px 10px;font-size:34px}
+.it canvas{position:static;width:62px;height:62px}
+.it.ok{background:#d7f2c9;color:#1d6b12}.it.mal{background:#ffd9d2;color:#b3261e}
+.it i{font-style:normal;opacity:.8}
+
+#botones{position:absolute;left:60px;right:60px;top:1288px;display:flex;gap:24px}
+.b{flex:1;height:120px;border-radius:30px;font:400 58px/1 "Lilita One",Impact,sans-serif;box-shadow:0 12px 0 rgba(0,0,0,.35)}
+.b:active{transform:translateY(8px);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#tirar{flex:.55;background:#efe2c8;color:#7a4b28}
+#horno{background:var(--ace);color:var(--tinta)}
+#horno[disabled]{opacity:.5}
+
+#bandeja{position:absolute;left:40px;right:40px;top:1450px;height:430px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.ing{position:relative;border-radius:30px;background:#fff6e6;color:var(--tinta);box-shadow:0 10px 0 #c9a77c,inset 0 -6px 0 #f0dcc0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px}
+.ing canvas{position:static;width:130px;height:130px;pointer-events:none}
+.ing.vivo{transform:scale(.95)}
+
+.capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#inicio{background:linear-gradient(rgba(26,10,4,.15),rgba(26,10,4,.75) 70%)}
+#inicio h1{font-size:200px;line-height:.86;text-shadow:0 12px 0 rgba(0,0,0,.35);margin-top:330px}
+#inicio p{font-size:46px;max-width:860px;margin:36px 0 60px;text-shadow:0 3px 12px rgba(0,0,0,.6)}
+.grande{background:var(--ace);color:var(--tinta);border-radius:34px;padding:38px 80px 44px;font:400 96px/1 "Lilita One",Impact,sans-serif;box-shadow:0 16px 0 rgba(0,0,0,.4);animation:late 1.5s ease-in-out infinite}
+@keyframes late{50%{transform:scale(1.04)}}
+#fin{background:rgba(26,10,4,.85)}
+#fin h2{font-size:170px;line-height:.9;color:var(--ace)}
+#finPts{font:400 330px/1 "Lilita One",Impact,sans-serif;margin:30px 0 0}
+#finPts small{display:block;font:800 44px/1 Nunito,sans-serif;opacity:.85;margin-top:10px}
+#finTxt{font-size:46px;margin:40px 0 70px;max-width:900px}
+#vuelve{margin-top:50px;font-size:34px;opacity:.8}
+#aviso{position:absolute;left:0;right:0;top:1200px;text-align:center;font-size:42px;text-shadow:0 3px 10px rgba(0,0,0,.8);pointer-events:none}
+#pop{position:absolute;left:0;right:0;top:640px;text-align:center;pointer-events:none;opacity:0;font:400 150px/1 "Lilita One",Impact,sans-serif;text-shadow:0 10px 0 rgba(0,0,0,.35)}
+#pop.va{animation:pop 1.4s both}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.12)}25%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-60px)}}
+#demo{position:absolute;right:24px;bottom:8px;font-size:22px;opacity:.55}
+</style>
+</head>
+<body>
+<div id="esc">
+  <canvas id="fondo" width="1080" height="1920"></canvas>
+  <canvas id="mesa" width="1080" height="1920"></canvas>
+
+  <div id="cab"><div id="marca" class="t">TU MARCA</div><div id="chips"><div class="chip"><small>Puntos</small><b id="pts">0</b></div><div class="chip" id="cTiempo"><small>Tiempo</small><b id="tiempo">75</b></div></div></div>
+  <div id="ticket"><div id="tTit"><b class="t" id="tNum">Pedido 1</b><span id="tNom">Pizza de la casa</span></div><div id="lista"></div></div>
+  <div id="botones"><button class="b" id="tirar">Tirar</button><button class="b" id="horno">¡Al horno!</button></div>
+  <div id="bandeja"></div>
+  <div id="aviso"></div>
+  <div id="pop" class="t"></div>
+  <canvas id="arrastre" width="1080" height="1920" style="pointer-events:none"></canvas>
+
+  <div id="inicio" class="capa"><h1 class="t">Arma<br>tu pizza</h1><p>Lee el pedido, arrastra los ingredientes a la masa y métela al horno. ¿Cuántas pizzas sacas en 75 segundos?</p><button class="grande" id="jugar">Toca para jugar</button></div>
+  <div id="fin" class="capa oculto"><h2 class="t" id="finTit">¡Pizzero estrella!</h2><div id="finPts"></div><p id="finTxt"></p><button class="grande" id="otra">Jugar otra vez</button><p id="vuelve"></p></div>
+  <div id="demo">Demo · Digital Sign RD</div>
+</div>
+
+<script>
+{
+/* ============ ajustes (también por el enlace: ?marca=Pizza%20X&color=C8102E&acento=FFC629&tiempo=75) ============ */
+const qs = new URLSearchParams(location.search);
+const hex = (v, d) => /^[0-9a-f]{6}$/i.test(v || '') ? '#' + v : d;
+const A = { marca: (qs.get('marca') || 'TU MARCA').slice(0, 22), color: hex(qs.get('color'), '#c8102e'), acento: hex(qs.get('acento'), '#ffc629'),
+  tiempo: Math.min(180, Math.max(30, +qs.get('tiempo') || 75)) };
+document.body.style.setProperty('--pri', A.color); document.body.style.setProperty('--ace', A.acento);
+document.getElementById('marca').textContent = A.marca;
+const SIN_USO = 15, VER_FIN = 10;
+const $ = id => document.getElementById(id), TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+/* ============ escala del escenario ============ */
+const esc = $('esc');
+let E = 1;
+function escalar() { E = Math.min(innerWidth / 1080, innerHeight / 1920); esc.style.transform = `scale(${E}) translate(-50%,-50%)`; esc.style.transformOrigin = '0 0'; esc.style.left = '50%'; esc.style.top = '50%'; esc.style.transform = `translate(-50%,-50%) scale(${E})`; esc.style.transformOrigin = '50% 50%'; }
+addEventListener('resize', escalar); escalar();
+function local(e) { const r = esc.getBoundingClientRect(); return { x: (e.clientX - r.left) / E, y: (e.clientY - r.top) / E }; }
+
+/* ============ ingredientes: cada uno sabe dibujarse ============ */
+function rnd(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const ING = {
+  salsa: { n: 'Salsa', capa: 1, dib(g, x, y, r) { g.fillStyle = '#c62b1d'; blob(g, x, y, r * .9, 14, .07, 3); g.fill(); g.fillStyle = 'rgba(255,120,90,.35)'; blob(g, x - r * .2, y - r * .25, r * .3, 9, .2, 5); g.fill(); } },
+  queso: { n: 'Queso', capa: 2, dib(g, x, y, r) { const q = rnd(11); g.fillStyle = '#ffd95a'; for (let i = 0; i < 26; i++) { const a = q() * TAU, d = Math.sqrt(q()) * r * .78; blob(g, x + Math.cos(a) * d, y + Math.sin(a) * d, r * (.12 + q() * .1), 7, .3, i); g.fill(); } g.fillStyle = '#ffe98f'; for (let i = 0; i < 18; i++) { const a = q() * TAU, d = Math.sqrt(q()) * r * .7; g.beginPath(); g.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d, r * .07, r * .035, a, 0, TAU); g.fill(); } } },
+  pepperoni: { n: 'Pepperoni', dib(g, x, y, r) { g.fillStyle = '#a3161c'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = '#c4262a'; g.beginPath(); g.arc(x - r * .08, y - r * .08, r * .84, 0, TAU); g.fill(); g.fillStyle = '#e8a08a'; [[.3, -.2], [-.35, .1], [.05, .4], [-.1, -.45], [.42, .3]].forEach(p => { g.beginPath(); g.arc(x + p[0] * r, y + p[1] * r, r * .09, 0, TAU); g.fill(); }); } },
+  jamon: { n: 'Jamón', dib(g, x, y, r) { g.save(); g.translate(x, y); g.rotate((x * 7 + y) % 3); g.fillStyle = '#f2a0a8'; rr(g, -r, -r * .8, r * 2, r * 1.6, r * .25); g.fill(); g.fillStyle = '#f7c2c7'; rr(g, -r * .75, -r * .55, r * 1.1, r * .5, r * .2); g.fill(); g.restore(); } },
+  champinon: { n: 'Champiñón', dib(g, x, y, r) { g.save(); g.translate(x, y); g.rotate((x * 3 + y * 5) % 6); g.fillStyle = '#d9c3a5'; g.beginPath(); g.arc(0, -r * .1, r, Math.PI, TAU); g.lineTo(r * .35, -r * .1); g.lineTo(r * .3, r * .8); g.lineTo(-r * .3, r * .8); g.lineTo(-r * .35, -r * .1); g.closePath(); g.fill(); g.strokeStyle = '#a98b66'; g.lineWidth = r * .1; g.beginPath(); g.moveTo(-r * .85, -r * .1); g.lineTo(r * .85, -r * .1); g.stroke(); g.restore(); } },
+  pimiento: { n: 'Pimiento', dib(g, x, y, r) { g.strokeStyle = '#2f9e3f'; g.lineWidth = r * .32; g.beginPath(); g.ellipse(x, y, r * .85, r * .7, (x + y) % 3, 0, TAU); g.stroke(); g.strokeStyle = '#59c35f'; g.lineWidth = r * .1; g.beginPath(); g.ellipse(x, y, r * .8, r * .65, (x + y) % 3, 3.6, 5.2); g.stroke(); } },
+  aceituna: { n: 'Aceituna', dib(g, x, y, r) { g.fillStyle = '#25201e'; g.beginPath(); g.arc(x, y, r * .75, 0, TAU); g.fill(); g.fillStyle = '#6b5a50'; g.beginPath(); g.arc(x, y, r * .3, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(x - r * .35, y - r * .35, r * .14, 0, TAU); g.fill(); } },
+  pina: { n: 'Piña', dib(g, x, y, r) { g.save(); g.translate(x, y); g.rotate((x * 5 + y * 3) % 6); g.fillStyle = '#ffcf3a'; g.beginPath(); g.moveTo(-r, -r * .55); g.lineTo(r, -r * .55); g.lineTo(r * .55, r * .7); g.lineTo(-r * .55, r * .7); g.closePath(); g.fill(); g.fillStyle = '#ffe680'; g.fillRect(-r * .9, -r * .55, r * 1.8, r * .22); g.restore(); } }
+};
+const TOP = ['pepperoni', 'jamon', 'champinon', 'pimiento', 'aceituna', 'pina'];
+const ORDEN = ['salsa', 'queso', 'pepperoni', 'jamon', 'champinon', 'pimiento', 'aceituna', 'pina'];
+function blob(g, x, y, r, n, w, s) { const q = rnd(s * 97 + 13); g.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * TAU, k = r * (1 + (q() - .5) * w * 2); i ? g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k) : g.moveTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } g.closePath(); }
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function icono(k, px) { const c = document.createElement('canvas'); c.width = c.height = px * 2; const g = c.getContext('2d');
+  if (ING[k].capa) { g.fillStyle = '#e9c48a'; g.beginPath(); g.arc(px, px, px * .9, 0, TAU); g.fill(); ING[k].dib(g, px, px, px * .82); }
+  else { const q = rnd(k.length * 31); [[-.35, -.3], [.35, -.25], [0, .35]].forEach((p, i) => ING[k].dib(g, px + p[0] * px, px + p[1] * px, px * .34)); }
+  return c; }
+
+/* ============ fondo: ladrillo, horno y mostrador de madera ============ */
+(function fondo() {
+  const g = $('fondo').getContext('2d'), q = rnd(5);
+  g.fillStyle = '#8c3b22'; g.fillRect(0, 0, 1080, 1920);
+  for (let y = 170, f = 0; y < 640; y += 58, f++) for (let x = (f % 2) * -70; x < 1080; x += 140) { g.fillStyle = `hsl(${12 + q() * 8},${45 + q() * 10}%,${30 + q() * 9}%)`; rr(g, x + 4, y + 4, 132, 50, 6); g.fill(); }
+  const gr = g.createLinearGradient(0, 560, 0, 1920); gr.addColorStop(0, '#a8692f'); gr.addColorStop(1, '#6e3d18'); g.fillStyle = gr; g.fillRect(0, 560, 1080, 1360);
+  for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(60,25,5,${.08 + q() * .12})`; g.lineWidth = 2 + q() * 4; const y = 580 + q() * 1340; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(300, y + (q() - .5) * 40, 700, y + (q() - .5) * 40, 1080, y + (q() - .5) * 30); g.stroke(); }
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 560, 1080, 16);
+  g.fillStyle = 'rgba(30,12,2,.35)'; g.fillRect(0, 1420, 1080, 500);
+  // tabla de madera para la pizza
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(540, 930, 390, 360, 0, 0, TAU); g.fill();
+  g.fillStyle = '#d79a55'; g.beginPath(); g.arc(540, 905, 370, 0, TAU); g.fill();
+  g.fillStyle = '#c98a47'; g.beginPath(); g.arc(540, 905, 345, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(120,70,20,.25)'; g.lineWidth = 3; for (let r = 60; r < 345; r += 38) { g.beginPath(); g.arc(540, 905, r, 0, TAU); g.stroke(); }
+})();
+
+/* ============ bandeja de ingredientes ============ */
+ORDEN.forEach(k => { const d = document.createElement('div'); d.className = 'ing'; d.dataset.k = k; d.appendChild(icono(k, 65)); d.appendChild(document.createTextNode(ING[k].n)); $('bandeja').appendChild(d); });
+
+/* ============ partida ============ */
+const P = { cx: 540, cy: 905, r: 315 };            // la masa
+let J = { fase: 'inicio', pts: 0, t: 0, n: 0, perfectas: 0, toque: 0 }, pedido = null, pizza = null, horno = null, reloj = 0;
+function nuevoPedido() {
+  J.n++; const q = Math.random, nivel = Math.min(4, 1 + Math.floor((J.n - 1) / 2));
+  const tops = TOP.slice().sort(() => q() - .5).slice(0, Math.min(3, nivel === 1 ? 1 : nivel === 2 ? 2 : 3));
+  const p = { salsa: 1, queso: 1 }; tops.forEach(k => p[k] = 2 + Math.floor(q() * (nivel + 2)));
+  if (nivel >= 3 && q() < .3) delete p.salsa;      // a veces piden pizza blanca
+  pedido = p; pizza = { capas: {}, piezas: [] };
+  const nombres = ['Pizza de la casa', 'La favorita', 'Especial del chef', 'Pedido para llevar', 'Mesa 4', 'La del cumpleaños', 'Familiar'];
+  $('tNum').textContent = 'Pedido ' + J.n; $('tNom').textContent = !p.salsa ? 'Pizza blanca (sin salsa)' : nombres[(J.n - 1) % nombres.length];
+  pintarTicket();
+}
+function cuenta(k) { return ING[k].capa ? (pizza.capas[k] ? 1 : 0) : pizza.piezas.filter(p => p.k === k).length; }
+function pintarTicket() {
+  const L = $('lista'); L.innerHTML = '';
+  ORDEN.filter(k => pedido[k]).forEach(k => {
+    const n = pedido[k], c = cuenta(k), d = document.createElement('div');
+    d.className = 'it' + (c === n ? ' ok' : c > n ? ' mal' : '');
+    const ic = icono(k, 31); ic.style.width = ic.style.height = '62px'; d.appendChild(ic);
+    d.appendChild(document.createTextNode(ING[k].capa ? ING[k].n : ING[k].n + ' '));
+    if (!ING[k].capa) { const i = document.createElement('i'); i.textContent = c + '/' + n; d.appendChild(i); }
+    L.appendChild(d);
+  });
+  ORDEN.filter(k => !pedido[k] && cuenta(k)).forEach(k => { const d = document.createElement('div'); d.className = 'it mal'; d.textContent = 'Sin ' + ING[k].n.toLowerCase(); L.appendChild(d); });
+}
+function poner(k, x, y) {
+  if (J.fase !== 'jugar' || horno) return;
+  const dx = x - P.cx, dy = y - P.cy, d = Math.hypot(dx, dy);
+  if (d > P.r + 30) { aviso('Suéltalo sobre la masa'); return; }
+  if (ING[k].capa) { if (pizza.capas[k]) return; pizza.capas[k] = 1; son.capa(); }
+  else {
+    if (pizza.piezas.length > 60) return;
+    let px = x, py = y; if (d > P.r - 50) { px = P.cx + dx / d * (P.r - 50); py = P.cy + dy / d * (P.r - 50); }
+    pizza.piezas.push({ k, x: px, y: py, s: .85 + Math.random() * .3, t: 0 }); son.pieza();
+  }
+  aviso(''); pintarTicket();
+}
+function puntaje() {
+  let pts = 100, err = 0;
+  ORDEN.forEach(k => { const n = pedido[k] || 0, c = cuenta(k); if (n === c) return; err++; pts -= !n ? 30 : ING[k].capa ? 40 : Math.min(30, Math.abs(n - c) * 12); });
+  return { pts: Math.max(0, pts), perfecta: err === 0 };
+}
+function alHorno() {
+  if (J.fase !== 'jugar' || horno) return;
+  if (!pizza.capas.queso && !pizza.capas.salsa && !pizza.piezas.length) { aviso('Primero ponle ingredientes'); return; }
+  const r = puntaje(); horno = { t: 0, r }; son.horno();
+}
+function terminarHorno() {
+  const r = horno.r, bonus = r.perfecta ? 3 : r.pts >= 60 ? 1 : 0;
+  J.pts += r.pts + (r.perfecta ? 25 : 0); if (r.perfecta) J.perfectas++;
+  J.t = Math.min(J.t + bonus, A.tiempo + 30);
+  pop(r.perfecta ? '¡Perfecta!' : r.pts >= 60 ? '¡Bien!' : r.pts > 0 ? 'Casi…' : '¡Ups!', '+' + (r.pts + (r.perfecta ? 25 : 0)) + (bonus ? ' · +' + bonus + ' s' : ''));
+  r.perfecta ? son.perfecta() : son.ok();
+  $('pts').textContent = J.pts; horno = null; nuevoPedido();
+}
+function pop(a, b) { const p = $('pop'); p.innerHTML = a + '<br><span style="font-size:72px">' + b + '</span>'; p.className = 't'; void p.offsetWidth; p.className = 't va'; }
+function aviso(t) { $('aviso').textContent = t; }
+function empezar() {
+  abrirSonido(); son.ok();
+  J = { fase: 'jugar', pts: 0, t: A.tiempo, n: 0, perfectas: 0, toque: reloj, hechas: 0 }; $('pts').textContent = 0;
+  $('inicio').classList.add('oculto'); $('fin').classList.add('oculto'); nuevoPedido(); aviso('Arrastra los ingredientes a la masa');
+}
+function terminar() {
+  J.fase = 'fin'; J.finT = VER_FIN; horno = null; son.fin();
+  const h = J.n - 1;
+  $('finTit').textContent = J.pts >= 400 ? '¡Pizzero estrella!' : J.pts >= 200 ? '¡Buen trabajo!' : '¡Buen intento!';
+  $('finPts').innerHTML = J.pts + '<small>puntos</small>';
+  $('finTxt').textContent = h === 1 ? 'Sacaste 1 pizza del horno.' : `Sacaste ${h} pizzas del horno` + (J.perfectas ? `, ${J.perfectas} perfecta${J.perfectas > 1 ? 's' : ''}.` : '.');
+  $('fin').classList.remove('oculto');
+}
+function aInicio() { J.fase = 'inicio'; pedido = null; pizza = null; horno = null; $('fin').classList.add('oculto'); $('inicio').classList.remove('oculto'); $('lista').innerHTML = ''; $('tNum').textContent = 'Pedido 1'; $('tiempo').textContent = A.tiempo; $('pts').textContent = 0; aviso(''); }
+
+/* ============ arrastrar ingredientes ============ */
+let arr = null; const ga = $('arrastre').getContext('2d');
+$('bandeja').addEventListener('pointerdown', e => {
+  J.toque = reloj; const t = e.target.closest('.ing'); if (!t || J.fase !== 'jugar') return;
+  const p = local(e); arr = { k: t.dataset.k, x: p.x, y: p.y, x0: p.x, y0: p.y, el: t, t0: performance.now() }; t.classList.add('vivo');
+  try { esc.setPointerCapture(e.pointerId); } catch (x) {}
+});
+esc.addEventListener('pointermove', e => { if (!arr) return; const p = local(e); arr.x = p.x; arr.y = p.y; J.toque = reloj; });
+function soltar(e) {
+  if (!arr) return; const a = arr; arr = null; a.el.classList.remove('vivo');
+  if (Math.hypot(a.x - a.x0, a.y - a.y0) < 25) {           // un toque: cae en un lugar libre de la masa
+    if (ING[a.k].capa) return poner(a.k, P.cx, P.cy);
+    let best = null; for (let i = 0; i < 14; i++) { const ang = Math.random() * TAU, d = Math.sqrt(Math.random()) * (P.r - 60), x = P.cx + Math.cos(ang) * d, y = P.cy + Math.sin(ang) * d, m = Math.min(999, ...pizza.piezas.map(p => Math.hypot(p.x - x, p.y - y))); if (!best || m > best.m) best = { x, y, m }; }
+    return poner(a.k, best.x, best.y);
+  }
+  poner(a.k, a.x, a.y - 40);
+}
+esc.addEventListener('pointerup', soltar); esc.addEventListener('pointercancel', () => { if (arr) { arr.el.classList.remove('vivo'); arr = null; } });
+$('tirar').addEventListener('click', () => { if (J.fase !== 'jugar' || horno) return; J.toque = reloj; pizza = { capas: {}, piezas: [] }; pintarTicket(); son.tirar(); });
+$('horno').addEventListener('click', () => { J.toque = reloj; alHorno(); });
+$('jugar').addEventListener('click', empezar); $('inicio').addEventListener('click', e => { if (J.fase === 'inicio') empezar(); });
+$('otra').addEventListener('click', empezar);
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ============ dibujo ============ */
+const gm = $('mesa').getContext('2d');
+function masa(g, x, y, r, cocida) {
+  g.fillStyle = 'rgba(60,25,5,.35)'; g.beginPath(); g.ellipse(x + 8, y + 14, r, r * .97, 0, 0, TAU); g.fill();
+  g.fillStyle = cocida ? '#c57a2c' : '#eac084'; blob(g, x, y, r, 30, .015, 2); g.fill();
+  g.fillStyle = cocida ? '#e2a35a' : '#f6dcae'; blob(g, x, y, r * .87, 30, .015, 4); g.fill();
+}
+function pintarPizza(g, x, y, s, cocida) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.translate(-P.cx, -P.cy);
+  masa(g, P.cx, P.cy, P.r, cocida);
+  if (pizza.capas.salsa) ING.salsa.dib(g, P.cx, P.cy, P.r * .86);
+  if (pizza.capas.queso) { ING.queso.dib(g, P.cx, P.cy, P.r * .86); if (cocida) { g.fillStyle = 'rgba(200,120,20,.25)'; for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(P.cx + Math.cos(i * 2.4) * P.r * .5 * (i % 3) / 2, P.cy + Math.sin(i * 2.4) * P.r * .5 * (i % 3) / 2, 18, 0, TAU); g.fill(); } } }
+  pizza.piezas.forEach(p => { const k = Math.min(1, p.t * 6), e = 1 + (1 - k) * .5; ING[p.k].dib(g, p.x, p.y - (1 - k) * 30, 34 * p.s * e); });
+  g.restore();
+}
+function pintar() {
+  gm.clearRect(0, 0, 1080, 1920);
+  if (pizza) {
+    if (horno) {
+      const t = horno.t, ent = clamp(t / .35, 0, 1), sal = clamp((t - 1.05) / .35, 0, 1);
+      // horno
+      gm.fillStyle = '#3a2a22'; rr(gm, 140, 560, 800, 690, 60); gm.fill();
+      gm.fillStyle = '#1b120d'; gm.beginPath(); gm.moveTo(220, 1190); gm.lineTo(220, 830); gm.arc(540, 830, 320, Math.PI, TAU); gm.lineTo(860, 1190); gm.closePath(); gm.fill();
+      const fuego = gm.createRadialGradient(540, 1150, 30, 540, 1100, 420); fuego.addColorStop(0, `rgba(255,170,40,${.85 * Math.sin(Math.min(t, 1.2) / 1.2 * Math.PI) + .15})`); fuego.addColorStop(1, 'rgba(255,80,0,0)');
+      gm.fillStyle = fuego; gm.fillRect(220, 520, 640, 680);
+      const y = P.cy + (1 - ent) * 0 - ent * 40 + sal * 60, s = 1 - ent * .35 + sal * .35;
+      pintarPizza(gm, P.cx, y, s, t > .6);
+    } else pintarPizza(gm, P.cx, P.cy, 1, false);
+  } else if (J.fase === 'inicio') { pizza = { capas: { salsa: 1, queso: 1 }, piezas: [[-.4, -.3, 'pepperoni'], [.3, -.4, 'pepperoni'], [.45, .2, 'champinon'], [-.2, .45, 'pimiento'], [0, 0, 'pepperoni'], [-.55, .15, 'aceituna'], [.15, .5, 'pepperoni'], [.05, -.6, 'champinon']].map(p => ({ k: p[2], x: P.cx + p[0] * P.r, y: P.cy + p[1] * P.r, s: 1, t: 1 })) }; pintarPizza(gm, P.cx, P.cy, 1, true); pizza = null; }
+  ga.clearRect(0, 0, 1080, 1920);
+  if (arr && Math.hypot(arr.x - arr.x0, arr.y - arr.y0) >= 25) {
+    ga.globalAlpha = .95;
+    if (ING[arr.k].capa) { const ic = icono(arr.k, 80); ga.drawImage(ic, arr.x - 80, arr.y - 120, 160, 160); }
+    else ING[arr.k].dib(ga, arr.x, arr.y - 40, 40);
+    ga.globalAlpha = 1;
+  }
+}
+
+/* ============ sonido sintetizado ============ */
+let AC = null; function abrirSonido() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+function nota(tipo, f0, f1, dur, v, dem) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + (dem || 0); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .02); }
+const son = {
+  pieza: () => nota('sine', 520 + Math.random() * 200, 300, .12, .25), capa: () => { nota('triangle', 220, 160, .25, .2); nota('sine', 330, 250, .25, .15, .05); },
+  tirar: () => nota('sawtooth', 300, 80, .3, .12), horno: () => { nota('triangle', 180, 120, 1, .18); nota('sine', 90, 60, 1.1, .2); },
+  ok: () => [523, 659, 784].forEach((f, i) => nota('square', f, f, .14, .07, i * .09)),
+  perfecta: () => [523, 659, 784, 1047].forEach((f, i) => nota('square', f, f, .18, .08, i * .08)),
+  tic: () => nota('square', 1100, 1050, .05, .06), fin: () => [784, 659, 523, 659, 784, 1047].forEach((f, i) => nota('triangle', f, f, .22, .14, i * .13))
+};
+
+/* ============ reloj ============ */
+let antes = 0, seg = -1;
+function cuadro(t) {
+  requestAnimationFrame(cuadro); const dt = Math.min(.05, (t - antes) / 1000 || 0); antes = t; reloj += dt;
+  if (pizza) pizza.piezas.forEach(p => p.t += dt);
+  if (J.fase === 'jugar') {
+    if (horno) { horno.t += dt; if (horno.t >= 1.45) terminarHorno(); }
+    else J.t -= dt;
+    const s = Math.max(0, Math.ceil(J.t)); if (s !== seg) { seg = s; $('tiempo').textContent = s; $('cTiempo').classList.toggle('prisa', s <= 10); if (s <= 5 && s > 0) son.tic(); }
+    if (J.t <= 0 && !horno) terminar();
+    if (reloj - J.toque > SIN_USO) aInicio();
+  } else if (J.fase === 'fin') { J.finT -= dt; $('vuelve').textContent = 'Vuelve al inicio en ' + Math.max(0, Math.ceil(J.finT)); if (J.finT <= 0) aInicio(); }
+  pintar();
+}
+requestAnimationFrame(cuadro);
+window.PIZZA = { J: () => J, pedido: () => pedido, poner, alHorno, empezar };
+}
+</script>
+</body>
+</html>

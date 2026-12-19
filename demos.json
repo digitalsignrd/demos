@@ -1,5 +1,15 @@
 [
   {
+    "slug": "arma-tu-pizza",
+    "cliente": "Digital Sign RD",
+    "titulo": "Arma tu pizza",
+    "evento": "Juego táctil para cualquier marca",
+    "descripcion": "Llega un pedido y el jugador arrastra salsa, queso y toppings a la masa, la mete al horno y suma puntos por cada pizza bien hecha antes de que se acabe el tiempo. El logo, los colores, los ingredientes y los mensajes se cambian por los de la marca.",
+    "clave": "",
+    "color": "#C8102E",
+    "fecha": "2026-12"
+  },
+  {
     "slug": "sportline-penaltis",
     "cliente": "Sportline",
     "titulo": "Reto de penaltis",
