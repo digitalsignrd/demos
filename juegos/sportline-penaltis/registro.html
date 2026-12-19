@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<title>Reto de penaltis · Sportline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@800&family=Saira+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#0aa44d;--fondo:#0b0b0b;--tinta:#fff;--gris:#9aa0a6;--campo:#151515}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--fondo);color:var(--tinta)}
+body{font:500 17px/1.4 "Saira Semi Condensed",Arial,sans-serif;padding:max(20px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));
+  background:radial-gradient(120% 60% at 50% 0,#163d26 0,var(--fondo) 60%) fixed}
+.marco{max-width:460px;margin:0 auto}
+header{text-align:center;padding:14px 0 22px}
+header img{width:64%;max-width:280px;height:auto}
+h1{font:800 46px/0.95 "Saira Extra Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--verde)}
+.sub{color:#d6d9dc;margin:10px 0 22px;font-size:17px}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px;color:#e6e8ea}
+input{width:100%;height:54px;border-radius:12px;border:2px solid #333;background:var(--campo);color:#fff;font:500 18px "Saira Semi Condensed",Arial,sans-serif;padding:0 14px}
+input:focus{outline:none;border-color:var(--verde)}
+input.mal{border-color:#ff5a4f}
+.err{color:#ff7b72;font-size:14px;min-height:18px;margin-top:4px}
+.fila2{display:flex;gap:12px}.fila2>div{flex:1;min-width:0}
+button{display:block;width:100%;height:62px;margin-top:22px;border:0;border-radius:14px;background:var(--verde);color:#fff;
+  font:800 30px/1 "Saira Extra Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;cursor:pointer}
+button:active{transform:translateY(2px)}
+button[disabled]{opacity:.55}
+button.sec{background:transparent;border:2px solid #444;color:#e6e8ea;height:54px;font-size:24px;margin-top:12px}
+.nota{color:var(--gris);font-size:13.5px;margin-top:14px;text-align:center}
+.vista{display:none}.vista.activa{display:block}
+.grande{text-align:center;padding:10px 0}
+.icono{width:120px;height:120px;margin:16px auto 18px;border-radius:50%;background:var(--verde);display:flex;align-items:center;justify-content:center}
+.icono svg{width:62px;height:62px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.num{font:800 120px/0.9 "Saira Extra Condensed","Arial Narrow",sans-serif;color:var(--verde)}
+.num small{font-size:46px;color:#fff}
+.estado{position:fixed;left:0;right:0;bottom:0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));text-align:center;font-size:13px;background:#b3261e;color:#fff;display:none}
+.estado.ver{display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="marco">
+  <header><img src="logo-blanco.png?v=1" alt="Sportline"></header>
+
+  <!-- 1. formulario -->
+  <section class="vista activa" id="vForm">
+    <h1>Reto de <em>penaltis</em></h1>
+    <p class="sub">Regístrate y el juego se activa en el tótem.</p>
+    <form id="form" novalidate autocomplete="on">
+      <div class="fila2">
+        <div><label for="nombre">Nombre</label><input id="nombre" name="given-name" autocomplete="given-name" maxlength="40" required><div class="err" id="eNombre"></div></div>
+        <div><label for="apellido">Apellido</label><input id="apellido" name="family-name" autocomplete="family-name" maxlength="40" required><div class="err" id="eApellido"></div></div>
+      </div>
+      <label for="correo">Correo</label><input id="correo" name="email" type="email" inputmode="email" autocomplete="email" maxlength="100" required><div class="err" id="eCorreo"></div>
+      <label for="telefono">Teléfono</label><input id="telefono" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="809-555-1234" required><div class="err" id="eTelefono"></div>
+      <button type="submit" id="enviar">Registrarme y jugar</button>
+      <p class="nota">Tus datos solo los usará Sportline para contactarte.</p>
+    </form>
+  </section>
+
+  <!-- 2. esperando / en fila -->
+  <section class="vista" id="vEspera">
+    <div class="grande">
+      <h1 id="espTit">Enviando…</h1>
+      <p class="sub" id="espTxt">Un momento.</p>
+      <div class="num" id="espPos" style="display:none"></div>
+      <button class="sec" id="salirFila" style="display:none">Salir de la fila</button>
+    </div>
+  </section>
+
+  <!-- 3. te toca -->
+  <section class="vista" id="vTurno">
+    <div class="grande">
+      <div class="icono"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg></div>
+      <h1 id="turTit">¡Te toca!</h1>
+      <p class="sub" id="turTxt">Ve al tótem y toca <b>Jugar</b>.</p>
+    </div>
+  </section>
+
+  <!-- 4. resultado -->
+  <section class="vista" id="vFin">
+    <div class="grande">
+      <h1 id="finTit">¡Ganaste!</h1>
+      <div class="num" id="finNum"></div>
+      <p class="sub" id="finTxt"></p>
+      <button id="otraVez">Jugar otra vez</button>
+      <button class="sec" id="otraPersona">Registrar a otra persona</button>
+    </div>
+  </section>
+
+  <!-- QR viejo o sin datos de la sala -->
+  <section class="vista" id="vSinSala">
+    <div class="grande">
+      <h1>Escanea el <em>QR</em></h1>
+      <p class="sub">Abre esta página escaneando el código que aparece en el tótem.</p>
+    </div>
+  </section>
+</div>
+<div class="estado" id="estado">Sin conexión con el tótem. Reconectando…</div>
+
+<script src="../../celular/comun/lib/paho-mqtt.min.js?v=2"></script>
+<script src="../../celular/comun/util.js?v=2"></script>
+<script src="../../celular/comun/conexion.js?v=3"></script>
+<script>
+{
+  /* Hoja de Google "Sportline – Reto de penaltis (registros)" (Apps Script). Se puede cambiar con ?h= */
+  const HOJA_FIJA = '__URL_HOJA__';
+  const SALA = 'sportline-penaltis';
+  const $ = id => document.getElementById(id);
+  const qs = new URLSearchParams(location.search);
+  const HOJA = /^https:\/\/script\.google\.com\//.test(qs.get('h') || '') ? qs.get('h') : HOJA_FIJA;
+  const codigo = (qs.get('s') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const K = 'dsrd_spl_reg';
+  const leer = () => { try { return JSON.parse(localStorage.getItem(K)) || null; } catch (e) { return null; } };
+  const guardar = v => { try { localStorage.setItem(K, JSON.stringify(v)); } catch (e) {} };
+  let yo = leer();                 // { rid, nombre, apellido, correo, telefono, enHoja }
+  let fase = 'form', conexion = null, pidioTurno = false;
+
+  function vista(v) { document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === v)); window.scrollTo(0, 0); }
+  function espera(tit, txt, pos) {
+    vista('vEspera'); $('espTit').textContent = tit; $('espTxt').textContent = txt;
+    $('espPos').style.display = pos ? '' : 'none'; $('espPos').textContent = pos || '';
+    $('salirFila').style.display = pos ? '' : 'none';
+  }
+
+  /* ---------- formulario ---------- */
+  ['nombre', 'apellido', 'correo', 'telefono'].forEach(k => { if (yo && yo[k]) $(k).value = yo[k]; });
+  function telLimpio(v) {
+    v = String(v).trim();
+    if (v.startsWith('+')) { const d = v.replace(/[^\d]/g, ''); return d.length >= 8 && d.length <= 15 ? '+' + d : ''; }
+    let d = v.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1);
+    return d.length === 10 && /^8[024]9/.test(d) ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : '';
+  }
+  function validar() {
+    const v = { nombre: $('nombre').value.replace(/\s+/g, ' ').trim(), apellido: $('apellido').value.replace(/\s+/g, ' ').trim(),
+      correo: $('correo').value.trim().toLowerCase(), telefono: telLimpio($('telefono').value) };
+    const err = {
+      nombre: v.nombre.length < 2 ? 'Escribe tu nombre.' : '',
+      apellido: v.apellido.length < 2 ? 'Escribe tu apellido.' : '',
+      correo: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.correo) ? '' : 'Revisa el correo.',
+      telefono: v.telefono ? '' : 'Teléfono de 10 dígitos (809, 829 u 849), o con + si es de otro país.'
+    };
+    let ok = true;
+    Object.keys(err).forEach(k => { $('e' + k[0].toUpperCase() + k.slice(1)).textContent = err[k]; $(k).classList.toggle('mal', !!err[k]); if (err[k]) ok = false; });
+    return ok ? v : null;
+  }
+  async function enviarHoja(r) {
+    if (!HOJA || HOJA.startsWith('__')) return false;
+    for (let i = 0; i < 3; i++) {
+      try {
+        const res = await fetch(HOJA, { method: 'POST', body: JSON.stringify({ registros: [r] }) });
+        const j = await res.json(); if (j && j.ok) return true;
+      } catch (e) {}
+      await new Promise(ok => setTimeout(ok, 1200 * (i + 1)));
+    }
+    return false;
+  }
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = validar(); if (!v) return;
+    const cambio = !yo || ['nombre', 'apellido', 'correo', 'telefono'].some(k => yo[k] !== v[k]);
+    if (cambio) yo = Object.assign({ rid: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), enHoja: false }, v);
+    guardar(yo);
+    $('enviar').disabled = true; espera('Enviando…', 'Guardando tu registro.');
+    if (!yo.enHoja) { yo.enHoja = await enviarHoja({ id: yo.rid, nombre: yo.nombre, apellido: yo.apellido, correo: yo.correo, telefono: yo.telefono }); guardar(yo); }
+    $('enviar').disabled = false;
+    pedirTurno();
+  });
+  // si no se pudo guardar en la hoja, se reintenta mientras la página siga abierta
+  setInterval(async () => { if (yo && !yo.enHoja && fase !== 'form') { yo.enHoja = await enviarHoja({ id: yo.rid, nombre: yo.nombre, apellido: yo.apellido, correo: yo.correo, telefono: yo.telefono }); guardar(yo); } }, 15000);
+
+  /* ---------- conexión con el tótem ---------- */
+  function pedirTurno() {
+    fase = 'fila'; pidioTurno = true;
+    if (conexion && conexion.conectado) { conexion.enviar({ t: 'listo', rid: yo.rid }); espera('¡Registrado!', 'Avisando al tótem…'); }
+    else espera('¡Registrado!', 'Conectando con el tótem…');
+  }
+  function alMensaje(m) {
+    if (!m || !m.t) return;
+    if (m.t === 'fila') { fase = 'fila'; if (m.pos <= 1) espera('¡Eres el próximo!', 'Prepárate, en un momento te toca.', ''); else espera('Estás en la fila', 'Tu turno es el número', String(m.pos)); }
+    else if (m.t === 'turno') { fase = 'turno'; vista('vTurno'); $('turTit').textContent = '¡Te toca!'; $('turTxt').innerHTML = 'Ve al tótem y toca <b>Jugar</b>.'; DSRD.vibrar && DSRD.vibrar([120, 60, 120]); }
+    else if (m.t === 'jugando') { fase = 'jugando'; vista('vTurno'); $('turTit').textContent = '¡A jugar!'; $('turTxt').textContent = 'Desliza el dedo desde el balón hacia la portería. Más rápido, más fuerte.'; }
+    else if (m.t === 'fin') {
+      fase = 'fin'; pidioTurno = false; vista('vFin');
+      $('finTit').textContent = m.gano ? '¡Ganaste!' : '¡Casi!';
+      $('finNum').innerHTML = (m.goles | 0) + '<small> de ' + (m.tiros | 0) + '</small>';
+      $('finTxt').textContent = m.gano ? 'Le metiste un golazo al portero. Gracias por jugar con Sportline.' : 'Gracias por jugar con Sportline. Puedes intentarlo otra vez.';
+    }
+    else if (m.t === 'cancelado' || m.t === 'perdio') {
+      fase = 'fin'; pidioTurno = false; vista('vFin');
+      $('finTit').textContent = m.t === 'perdio' ? 'Se pasó tu turno' : 'Partida cancelada';
+      $('finNum').innerHTML = ''; $('finTxt').textContent = 'Toca "Jugar otra vez" para volver a la fila.';
+    }
+  }
+  function conectar() {
+    if (!codigo) { vista('vSinSala'); return; }
+    conexion = DSRD.unirse({
+      juego: SALA, codigo, nombre: 'jugador',
+      alMensaje,
+      alEstado: e => {
+        $('estado').classList.toggle('ver', fase !== 'form' && e !== 'conectado');
+        if (e === 'sin-sala') $('estado').textContent = 'No encontramos el tótem. Escanea otra vez el código.';
+        else $('estado').textContent = 'Sin conexión con el tótem. Reconectando…';
+        if (e === 'conectado' && pidioTurno && (fase === 'fila' || fase === 'turno' || fase === 'jugando')) conexion.enviar({ t: 'listo', rid: yo.rid });
+      }
+    });
+  }
+  $('salirFila').onclick = () => { if (conexion) conexion.enviar({ t: 'salir' }); pidioTurno = false; fase = 'form'; vista('vForm'); };
+  $('otraVez').onclick = () => { if (yo) pedirTurno(); else vista('vForm'); };
+  $('otraPersona').onclick = () => { yo = null; guardar(null); ['nombre', 'apellido', 'correo', 'telefono'].forEach(k => $(k).value = ''); fase = 'form'; pidioTurno = false; vista('vForm'); };
+  conectar();
+}
+</script>
+</body>
+</html>

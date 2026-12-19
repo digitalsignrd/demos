@@ -1,5 +1,15 @@
 [
   {
+    "slug": "sportline-penaltis",
+    "cliente": "Sportline",
+    "titulo": "Reto de penaltis",
+    "evento": "Activación Sportline",
+    "descripcion": "Los papás escanean el QR del tótem, llenan nombre, apellido, correo y teléfono en su celular y se activa el juego: 5 penaltis de 7 segundos contra un portero que va de poste a poste. Los registros y los goles van a una hoja de Google.",
+    "clave": "SPORTLINE",
+    "color": "#0AA44D",
+    "fecha": "2026-12"
+  },
+  {
     "slug": "reto-de-penaltis",
     "cliente": "Digital Sign RD",
     "titulo": "Reto de penaltis",
